@@ -1,0 +1,58 @@
+<div id="rooms-manage" class="fade-in">
+  <section class="panel">
+    <div class="table-scroll">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>{{ t('rooms.manage.name') }}</th>
+            <th>{{ t('rooms.manage.capacity') }}</th>
+            <th>{{ t('rooms.manage.floor') }}</th>
+            <th>{{ t('rooms.manage.equipment') }}</th>
+            <th>{{ t('rooms.manage.status') }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rooms %}
+          <tr class="{{ 'is-inactive' if not r.active }}">
+            <td colspan="2">
+              <form class="room-edit" hx-post="/app/rooms/manage/rooms/{{ r.id }}" hx-target="#rooms-manage" hx-swap="outerHTML">
+                <input type="text" name="name" value="{{ r.name }}" aria-label="{{ t('rooms.manage.name') }}" required maxlength="40">
+                <input type="number" name="capacity" value="{{ r.capacity }}" min="1" max="200" aria-label="{{ t('rooms.manage.capacity') }}" required>
+                <button type="submit" class="secondary outline btn-sm">{{ t('common.save') }}</button>
+              </form>
+            </td>
+            <td>{{ t('rooms.floor', n=r.floor) }}</td>
+            <td>
+              {% for item in r.equipment %}<span class="chip">{{ t('rooms.equipment.' ~ item) }}</span>{% else %}<span class="muted">—</span>{% endfor %}
+            </td>
+            <td><span class="status {{ 'on' if r.active else 'off' }}">{{ t('rooms.manage.active' if r.active else 'rooms.manage.inactive') }}</span></td>
+            <td class="right">
+              <button type="button" class="secondary outline btn-sm" hx-post="/app/rooms/manage/rooms/{{ r.id }}/toggle" hx-target="#rooms-manage" hx-swap="outerHTML">
+                {{ t('rooms.manage.disable' if r.active else 'rooms.manage.enable') }}
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ t('rooms.manage.add_title') }}</h2>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form class="room-add" hx-post="/app/rooms/manage/rooms" hx-target="#rooms-manage" hx-swap="outerHTML">
+      <label>{{ t('rooms.manage.name') }}<input type="text" name="name" required maxlength="40"></label>
+      <label>{{ t('rooms.manage.floor') }}<input type="number" name="floor" value="1" min="0" max="50" required></label>
+      <label>{{ t('rooms.manage.capacity') }}<input type="number" name="capacity" value="6" min="1" max="200" required></label>
+      <fieldset>
+        <legend>{{ t('rooms.manage.equipment') }}</legend>
+        {% for item in equipment_options %}
+        <label class="check"><input type="checkbox" name="equipment" value="{{ item }}"> {{ t('rooms.equipment.' ~ item) }}</label>
+        {% endfor %}
+      </fieldset>
+      <button type="submit">{{ icon('plus', 16) }} {{ t('rooms.manage.add') }}</button>
+    </form>
+  </section>
+</div>
