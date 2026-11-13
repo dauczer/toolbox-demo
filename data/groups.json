@@ -1,0 +1,60 @@
+[
+  {
+    "id": "direction",
+    "name": "Direction",
+    "source": "google",
+    "member_ids": [
+      "camille.leroy",
+      "karim.benali",
+      "antoine.mercier",
+      "helene.faure"
+    ]
+  },
+  {
+    "id": "commercial",
+    "name": "Commercial",
+    "source": "google",
+    "member_ids": [
+      "karim.benali",
+      "julie.robert",
+      "thomas.girard",
+      "sofia.lopes"
+    ]
+  },
+  {
+    "id": "rh",
+    "name": "Ressources humaines",
+    "source": "google",
+    "member_ids": [
+      "helene.faure",
+      "emma.dubois"
+    ]
+  },
+  {
+    "id": "finance",
+    "name": "Finance",
+    "source": "google",
+    "member_ids": [
+      "antoine.mercier",
+      "nadia.cherif"
+    ]
+  },
+  {
+    "id": "logistique",
+    "name": "Logistique",
+    "source": "entra",
+    "member_ids": [
+      "lucas.petit",
+      "hugo.fontaine"
+    ]
+  },
+  {
+    "id": "referents-salles",
+    "name": "Référents salles",
+    "source": "local",
+    "member_ids": [
+      "yanis.moreau",
+      "emma.dubois"
+    ]
+  }
+]

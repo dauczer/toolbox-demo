@@ -1,0 +1,171 @@
+[
+  {
+    "id": "claire.martin",
+    "email": "claire.martin@acme.example",
+    "first_name": "Claire",
+    "last_name": "Martin",
+    "job_title": {
+      "fr": "Directrice des systèmes d'information",
+      "en": "Chief Information Officer"
+    },
+    "department": "it",
+    "is_superadmin": true,
+    "hire_date": "2017-03-06"
+  },
+  {
+    "id": "karim.benali",
+    "email": "karim.benali@acme.example",
+    "first_name": "Karim",
+    "last_name": "Benali",
+    "job_title": {
+      "fr": "Directeur commercial",
+      "en": "Sales Director"
+    },
+    "department": "sales",
+    "is_superadmin": false,
+    "hire_date": "2018-09-03"
+  },
+  {
+    "id": "julie.robert",
+    "email": "julie.robert@acme.example",
+    "first_name": "Julie",
+    "last_name": "Robert",
+    "job_title": {
+      "fr": "Chargée de comptes",
+      "en": "Account Manager"
+    },
+    "department": "sales",
+    "is_superadmin": false,
+    "hire_date": "2021-01-11"
+  },
+  {
+    "id": "helene.faure",
+    "email": "helene.faure@acme.example",
+    "first_name": "Hélène",
+    "last_name": "Faure",
+    "job_title": {
+      "fr": "Directrice des ressources humaines",
+      "en": "Head of Human Resources"
+    },
+    "department": "hr",
+    "is_superadmin": false,
+    "hire_date": "2015-06-01"
+  },
+  {
+    "id": "thomas.girard",
+    "email": "thomas.girard@acme.example",
+    "first_name": "Thomas",
+    "last_name": "Girard",
+    "job_title": {
+      "fr": "Responsable d'agence",
+      "en": "Branch Manager"
+    },
+    "department": "sales",
+    "is_superadmin": false,
+    "hire_date": "2019-04-15"
+  },
+  {
+    "id": "sofia.lopes",
+    "email": "sofia.lopes@acme.example",
+    "first_name": "Sofia",
+    "last_name": "Lopes",
+    "job_title": {
+      "fr": "Commerciale",
+      "en": "Sales Representative"
+    },
+    "department": "sales",
+    "is_superadmin": false,
+    "hire_date": "2022-10-03"
+  },
+  {
+    "id": "antoine.mercier",
+    "email": "antoine.mercier@acme.example",
+    "first_name": "Antoine",
+    "last_name": "Mercier",
+    "job_title": {
+      "fr": "Directeur administratif et financier",
+      "en": "Chief Financial Officer"
+    },
+    "department": "finance",
+    "is_superadmin": false,
+    "hire_date": "2016-02-01"
+  },
+  {
+    "id": "nadia.cherif",
+    "email": "nadia.cherif@acme.example",
+    "first_name": "Nadia",
+    "last_name": "Cherif",
+    "job_title": {
+      "fr": "Comptable",
+      "en": "Accountant"
+    },
+    "department": "finance",
+    "is_superadmin": false,
+    "hire_date": "2020-05-18"
+  },
+  {
+    "id": "lucas.petit",
+    "email": "lucas.petit@acme.example",
+    "first_name": "Lucas",
+    "last_name": "Petit",
+    "job_title": {
+      "fr": "Responsable logistique",
+      "en": "Logistics Manager"
+    },
+    "department": "operations",
+    "is_superadmin": false,
+    "hire_date": "2018-11-12"
+  },
+  {
+    "id": "emma.dubois",
+    "email": "emma.dubois@acme.example",
+    "first_name": "Emma",
+    "last_name": "Dubois",
+    "job_title": {
+      "fr": "Chargée des ressources humaines",
+      "en": "HR Officer"
+    },
+    "department": "hr",
+    "is_superadmin": false,
+    "hire_date": "2023-02-06"
+  },
+  {
+    "id": "yanis.moreau",
+    "email": "yanis.moreau@acme.example",
+    "first_name": "Yanis",
+    "last_name": "Moreau",
+    "job_title": {
+      "fr": "Administrateur systèmes",
+      "en": "Systems Administrator"
+    },
+    "department": "it",
+    "is_superadmin": false,
+    "hire_date": "2021-09-01"
+  },
+  {
+    "id": "camille.leroy",
+    "email": "camille.leroy@acme.example",
+    "first_name": "Camille",
+    "last_name": "Leroy",
+    "job_title": {
+      "fr": "Directrice générale",
+      "en": "Chief Executive Officer"
+    },
+    "department": "management",
+    "is_superadmin": false,
+    "hire_date": "2014-01-06"
+  },
+  {
+    "id": "hugo.fontaine",
+    "email": "hugo.fontaine@acme.example",
+    "first_name": "Hugo",
+    "last_name": "Fontaine",
+    "job_title": {
+      "fr": "Préparateur de commandes",
+      "en": "Order Picker"
+    },
+    "department": "operations",
+    "is_superadmin": false,
+    "hire_date": "2024-03-18"
+  }
+]

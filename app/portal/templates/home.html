@@ -1,0 +1,66 @@
+{% extends "app_base.html" %}
+{% from "components/source_badge.html" import source_badge %}
+{% from "components/modal.html" import modal %}
+{% block page_title %}{{ t('portal.title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ t('portal.welcome', name=user.first_name) }}</h1>
+    <p class="muted">{{ user.job_title|loc }} · {{ t('portal.subtitle') }}</p>
+  </div>
+  {{ source_badge('portal') }}
+</div>
+
+<div class="tiles">
+  {% for tool in active_tools if tool.id in accesses %}
+  <a class="tile" href="{{ tool.url }}" style="--i: {{ loop.index0 }}">
+    <span class="tile-icon">{{ icon(tool.icon, 22) }}</span>
+    <span class="tile-body">
+      <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
+      <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
+    </span>
+    <span class="tile-foot">
+      <span class="chip">{{ t('roles.' ~ tool.id ~ '.' ~ accesses[tool.id].role) }}</span>
+      <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
+    </span>
+  </a>
+  {% endfor %}
+
+  {% if user.is_superadmin %}
+  <a class="tile tile-admin" href="/app/admin" style="--i: {{ accesses|length }}">
+    <span class="tile-icon">{{ icon('settings', 22) }}</span>
+    <span class="tile-body">
+      <strong>{{ t('admin.title') }}</strong>
+      <small>{{ t('admin.tile_desc') }}</small>
+    </span>
+    <span class="tile-foot">
+      <span class="chip">{{ t('admin.superadmin') }}</span>
+      <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
+    </span>
+  </a>
+  {% endif %}
+
+  {% for tool in soon_tools %}
+  <button type="button" class="tile tile-soon" style="--i: {{ accesses|length + loop.index }}"
+          @click="$dispatch('open-modal', {value: 'soon-{{ tool.id }}'})">
+    <span class="tile-icon">{{ icon(tool.icon, 22) }}</span>
+    <span class="tile-body">
+      <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
+      <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
+    </span>
+    <span class="tile-foot"><span class="chip chip-soon">{{ t('common.soon') }}</span></span>
+  </button>
+  {% endfor %}
+</div>
+
+{% if not accesses and not user.is_superadmin %}
+<p class="muted no-tools">{{ t('portal.no_tools') }}</p>
+{% endif %}
+
+{% for tool in soon_tools %}
+{% call modal('soon-' ~ tool.id, t('tools.' ~ tool.id ~ '.name')) %}
+  <p class="soon-kicker"><span class="chip chip-soon">{{ t('common.soon') }}</span></p>
+  <p>{{ t('tools.' ~ tool.id ~ '.soon') }}</p>
+{% endcall %}
+{% endfor %}
+{% endblock %}

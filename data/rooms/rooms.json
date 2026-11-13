@@ -1,0 +1,58 @@
+[
+  {
+    "id": "atlas",
+    "name": "Atlas",
+    "floor": 1,
+    "capacity": 12,
+    "equipment": [
+      "screen",
+      "video",
+      "whiteboard"
+    ],
+    "active": true
+  },
+  {
+    "id": "boreal",
+    "name": "Boréal",
+    "floor": 1,
+    "capacity": 6,
+    "equipment": [
+      "screen",
+      "whiteboard"
+    ],
+    "active": true
+  },
+  {
+    "id": "cassiopee",
+    "name": "Cassiopée",
+    "floor": 2,
+    "capacity": 8,
+    "equipment": [
+      "screen",
+      "video"
+    ],
+    "active": true
+  },
+  {
+    "id": "dune",
+    "name": "Dune",
+    "floor": 2,
+    "capacity": 4,
+    "equipment": [
+      "whiteboard"
+    ],
+    "active": true
+  },
+  {
+    "id": "ecume",
+    "name": "Écume",
+    "floor": 3,
+    "capacity": 20,
+    "equipment": [
+      "screen",
+      "video",
+      "whiteboard"
+    ],
+    "active": true
+  }
+]

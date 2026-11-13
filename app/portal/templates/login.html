@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "components/modal.html" import modal %}
+{% block title %}{{ t('login.title') }} · {{ config.PRODUCT_NAME }}{% endblock %}
+{% block body_class %}login{% endblock %}
+{% block body %}
+<div class="login-top">
+  <a class="brand" href="/"><span class="brand-mark">T</span>{{ config.PRODUCT_NAME }}</a>
+  {% include "components/lang_switch.html" %}
+</div>
+<main class="login-main">
+  <section class="login-card">
+    <div class="login-head">
+      <h1>{{ t('login.title') }}</h1>
+      <button type="button" class="source-badge" @click="$dispatch('open-modal', {value: 'login-prod'})">
+        {{ icon('info', 14) }} {{ t('login.prod_badge') }}
+      </button>
+    </div>
+    <p class="muted">{{ t('login.subtitle', company=config.COMPANY_NAME) }}</p>
+
+    <form method="post" action="/app/login" class="login-form">
+      <label for="email">{{ t('login.email') }}</label>
+      <input type="email" id="email" name="email" value="{{ email }}" placeholder="{{ t('login.placeholder', domain=config.ALLOWED_DOMAIN) }}"
+             autocomplete="off" required {% if error %}aria-invalid="true"{% endif %}>
+      {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+      <button type="submit">{{ icon('mail', 16) }} {{ t('login.submit') }}</button>
+    </form>
+
+    <div class="divider"><span>{{ t('login.demo_accounts') }}</span></div>
+
+    <div class="demo-accounts">
+      {% for account in demo_accounts %}
+      <form method="post" action="/app/login" style="--i: {{ loop.index0 }}">
+        <input type="hidden" name="email" value="{{ account.email }}">
+        <button type="submit" class="demo-account">
+          <span class="avatar">{{ account.first_name[0] }}{{ account.last_name[0] }}</span>
+          <span class="demo-account-id">
+            <strong>{{ account.first_name }} {{ account.last_name }}</strong>
+            <small>{{ t('demo.profile.' ~ account.id) }} · {{ t('demo.shows.' ~ account.id) }}</small>
+          </span>
+          {{ icon('arrow-right', 16) }}
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+  <p class="login-foot">{{ icon('lock', 14) }} {{ t('login.footnote') }}</p>
+</main>
+
+{% call modal('login-prod', t('login.prod.title')) %}
+  <p>{{ t('login.prod.intro') }}</p>
+  <ul class="check-list">
+    <li>{{ icon('check', 16) }} <span>{{ t('login.prod.magic_link') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('login.prod.sso') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('login.prod.vpn') }}</span></li>
+  </ul>
+{% endcall %}
+{% endblock %}

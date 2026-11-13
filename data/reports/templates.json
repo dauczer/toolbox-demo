@@ -1,0 +1,33 @@
+[
+  {
+    "id": "monthly_activity",
+    "icon": "bar-chart",
+    "name": {
+      "fr": "Rapport d'activité mensuel",
+      "en": "Monthly activity report"
+    },
+    "description": {
+      "fr": "Chiffre d'affaires, commandes et panier moyen d'un site, mois par mois.",
+      "en": "Revenue, orders and average basket for a site, month by month."
+    },
+    "params": [
+      "site",
+      "month"
+    ]
+  },
+  {
+    "id": "employment_certificate",
+    "icon": "award",
+    "name": {
+      "fr": "Attestation employeur",
+      "en": "Employment certificate"
+    },
+    "description": {
+      "fr": "Document d'une page attestant qu'une personne fait partie des effectifs.",
+      "en": "One-page document certifying that a person is employed by the company."
+    },
+    "params": [
+      "employee"
+    ]
+  }
+]

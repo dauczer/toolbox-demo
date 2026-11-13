@@ -1,0 +1,503 @@
+[
+  {
+    "sites": [
+      {
+        "id": "lyon",
+        "name": {
+          "fr": "Agence de Lyon",
+          "en": "Lyon branch"
+        },
+        "department": "sales"
+      },
+      {
+        "id": "nantes",
+        "name": {
+          "fr": "Agence de Nantes",
+          "en": "Nantes branch"
+        },
+        "department": "sales"
+      },
+      {
+        "id": "bordeaux",
+        "name": {
+          "fr": "Agence de Bordeaux",
+          "en": "Bordeaux branch"
+        },
+        "department": "sales"
+      },
+      {
+        "id": "lille",
+        "name": {
+          "fr": "Entrepôt de Lille",
+          "en": "Lille warehouse"
+        },
+        "department": "operations"
+      },
+      {
+        "id": "paris",
+        "name": {
+          "fr": "Siège — Paris",
+          "en": "Headquarters — Paris"
+        },
+        "department": "management"
+      }
+    ],
+    "rows": [
+      {
+        "site_id": "lyon",
+        "months_ago": 13,
+        "revenue": 168000,
+        "orders": 390,
+        "headcount": 14
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 12,
+        "revenue": 159900,
+        "orders": 366,
+        "headcount": 14
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 11,
+        "revenue": 178000,
+        "orders": 397,
+        "headcount": 14
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 10,
+        "revenue": 182600,
+        "orders": 422,
+        "headcount": 14
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 9,
+        "revenue": 180200,
+        "orders": 418,
+        "headcount": 14
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 8,
+        "revenue": 190900,
+        "orders": 430,
+        "headcount": 15
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 7,
+        "revenue": 191100,
+        "orders": 438,
+        "headcount": 15
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 6,
+        "revenue": 219800,
+        "orders": 494,
+        "headcount": 15
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 5,
+        "revenue": 209100,
+        "orders": 468,
+        "headcount": 15
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 4,
+        "revenue": 216200,
+        "orders": 502,
+        "headcount": 15
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 3,
+        "revenue": 218700,
+        "orders": 487,
+        "headcount": 16
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 2,
+        "revenue": 191400,
+        "orders": 440,
+        "headcount": 16
+      },
+      {
+        "site_id": "lyon",
+        "months_ago": 1,
+        "revenue": 204400,
+        "orders": 465,
+        "headcount": 16
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 13,
+        "revenue": 113000,
+        "orders": 280,
+        "headcount": 9
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 12,
+        "revenue": 137400,
+        "orders": 331,
+        "headcount": 9
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 11,
+        "revenue": 144900,
+        "orders": 346,
+        "headcount": 9
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 10,
+        "revenue": 146600,
+        "orders": 345,
+        "headcount": 9
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 9,
+        "revenue": 141600,
+        "orders": 342,
+        "headcount": 9
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 8,
+        "revenue": 149900,
+        "orders": 360,
+        "headcount": 10
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 7,
+        "revenue": 146200,
+        "orders": 352,
+        "headcount": 10
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 6,
+        "revenue": 133700,
+        "orders": 333,
+        "headcount": 10
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 5,
+        "revenue": 123000,
+        "orders": 302,
+        "headcount": 10
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 4,
+        "revenue": 118100,
+        "orders": 291,
+        "headcount": 10
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 3,
+        "revenue": 120000,
+        "orders": 294,
+        "headcount": 11
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 2,
+        "revenue": 134800,
+        "orders": 329,
+        "headcount": 11
+      },
+      {
+        "site_id": "nantes",
+        "months_ago": 1,
+        "revenue": 135600,
+        "orders": 334,
+        "headcount": 11
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 13,
+        "revenue": 105900,
+        "orders": 274,
+        "headcount": 7
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 12,
+        "revenue": 109100,
+        "orders": 288,
+        "headcount": 7
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 11,
+        "revenue": 100300,
+        "orders": 262,
+        "headcount": 7
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 10,
+        "revenue": 94800,
+        "orders": 253,
+        "headcount": 7
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 9,
+        "revenue": 104500,
+        "orders": 275,
+        "headcount": 7
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 8,
+        "revenue": 97000,
+        "orders": 255,
+        "headcount": 8
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 7,
+        "revenue": 102000,
+        "orders": 266,
+        "headcount": 8
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 6,
+        "revenue": 92300,
+        "orders": 252,
+        "headcount": 8
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 5,
+        "revenue": 99800,
+        "orders": 268,
+        "headcount": 8
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 4,
+        "revenue": 108400,
+        "orders": 280,
+        "headcount": 8
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 3,
+        "revenue": 120600,
+        "orders": 324,
+        "headcount": 9
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 2,
+        "revenue": 122100,
+        "orders": 326,
+        "headcount": 9
+      },
+      {
+        "site_id": "bordeaux",
+        "months_ago": 1,
+        "revenue": 128900,
+        "orders": 343,
+        "headcount": 9
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 13,
+        "revenue": 64400,
+        "orders": 459,
+        "headcount": 22
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 12,
+        "revenue": 69800,
+        "orders": 498,
+        "headcount": 22
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 11,
+        "revenue": 76900,
+        "orders": 527,
+        "headcount": 22
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 10,
+        "revenue": 76200,
+        "orders": 545,
+        "headcount": 22
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 9,
+        "revenue": 88400,
+        "orders": 621,
+        "headcount": 22
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 8,
+        "revenue": 78200,
+        "orders": 565,
+        "headcount": 23
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 7,
+        "revenue": 82100,
+        "orders": 572,
+        "headcount": 23
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 6,
+        "revenue": 88300,
+        "orders": 623,
+        "headcount": 23
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 5,
+        "revenue": 77200,
+        "orders": 546,
+        "headcount": 23
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 4,
+        "revenue": 85600,
+        "orders": 600,
+        "headcount": 23
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 3,
+        "revenue": 84400,
+        "orders": 580,
+        "headcount": 24
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 2,
+        "revenue": 72200,
+        "orders": 500,
+        "headcount": 24
+      },
+      {
+        "site_id": "lille",
+        "months_ago": 1,
+        "revenue": 79500,
+        "orders": 557,
+        "headcount": 24
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 13,
+        "revenue": 214800,
+        "orders": 336,
+        "headcount": 31
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 12,
+        "revenue": 215500,
+        "orders": 341,
+        "headcount": 31
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 11,
+        "revenue": 246600,
+        "orders": 378,
+        "headcount": 31
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 10,
+        "revenue": 265700,
+        "orders": 425,
+        "headcount": 31
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 9,
+        "revenue": 263900,
+        "orders": 424,
+        "headcount": 31
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 8,
+        "revenue": 300400,
+        "orders": 463,
+        "headcount": 32
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 7,
+        "revenue": 275000,
+        "orders": 430,
+        "headcount": 32
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 6,
+        "revenue": 275800,
+        "orders": 444,
+        "headcount": 32
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 5,
+        "revenue": 280300,
+        "orders": 441,
+        "headcount": 32
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 4,
+        "revenue": 270900,
+        "orders": 426,
+        "headcount": 32
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 3,
+        "revenue": 232200,
+        "orders": 370,
+        "headcount": 33
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 2,
+        "revenue": 238200,
+        "orders": 366,
+        "headcount": 33
+      },
+      {
+        "site_id": "paris",
+        "months_ago": 1,
+        "revenue": 270500,
+        "orders": 418,
+        "headcount": 33
+      }
+    ]
+  }
+]
