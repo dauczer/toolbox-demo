@@ -1,0 +1,18 @@
+<section class="section" id="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">{{ t('landing.problem.kicker') }}</p>
+      <h2>{{ t('landing.problem.title') }}</h2>
+      <p>{{ t('landing.problem.lead') }}</p>
+    </div>
+    <div class="cards cards-4">
+      {% for key, icon_name in (('scattered', 'grid'), ('excel', 'table'), ('it', 'send'), ('saas', 'layers')) %}
+      <article class="card reveal" style="--i: {{ loop.index0 }}">
+        <span class="card-icon">{{ icon(icon_name, 20) }}</span>
+        <h3>{{ t('landing.problem.' ~ key ~ '.title') }}</h3>
+        <p>{{ t('landing.problem.' ~ key ~ '.text') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
