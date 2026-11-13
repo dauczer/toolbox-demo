@@ -1,0 +1,76 @@
+{% set meta = t('doc.activity.kicker') %}
+{% include "reports/documents/_header.html" %}
+
+<h1 class="doc-title">{{ t('doc.activity.title') }}</h1>
+<p class="doc-subtitle">{{ site.name|loc }} · {{ month|fmt_date('MMMM y')|capitalize }}</p>
+
+{% macro trend(value) %}
+{% if value is none %}<span class="trend">—</span>
+{% else %}<span class="trend {{ 'up' if value >= 0 else 'down' }}">{{ '+' if value >= 0 else '−' }}{{ value|abs|fmt_number(1) }} %</span>{% endif %}
+{% endmacro %}
+
+<table class="kpis">
+  <tr>
+    <td>
+      <div class="kpi-label">{{ t('doc.activity.revenue') }}</div>
+      <div class="kpi-value">{{ current.revenue|fmt_money }}</div>
+      <div class="kpi-trend">{{ trend(evolution.revenue) }} {{ t('doc.activity.vs_previous') }}</div>
+    </td>
+    <td>
+      <div class="kpi-label">{{ t('doc.activity.orders') }}</div>
+      <div class="kpi-value">{{ current.orders|fmt_number }}</div>
+      <div class="kpi-trend">{{ trend(evolution.orders) }} {{ t('doc.activity.vs_previous') }}</div>
+    </td>
+    <td>
+      <div class="kpi-label">{{ t('doc.activity.basket') }}</div>
+      <div class="kpi-value">{{ current.basket|fmt_money(2) }}</div>
+      <div class="kpi-trend">{{ trend(evolution.basket) }} {{ t('doc.activity.vs_previous') }}</div>
+    </td>
+    <td>
+      <div class="kpi-label">{{ t('doc.activity.headcount') }}</div>
+      <div class="kpi-value">{{ current.headcount }}</div>
+      <div class="kpi-trend">{{ t('doc.activity.people') }}</div>
+    </td>
+  </tr>
+</table>
+
+<h2 class="doc-h2">{{ t('doc.activity.chart_title', n=history|length) }}</h2>
+<table class="chart">
+  <tr class="chart-bars">
+    {% for row in history %}
+    <td>
+      <div class="chart-value">{{ (row.revenue / 1000)|fmt_number }} k€</div>
+      <div class="bar {{ 'selected' if row.selected }}" style="height: {{ row.bar }}px"></div>
+    </td>
+    {% endfor %}
+  </tr>
+  <tr class="chart-labels">
+    {% for row in history %}<td class="{{ 'selected' if row.selected }}">{{ row.month|fmt_date('MMM yy') }}</td>{% endfor %}
+  </tr>
+</table>
+
+<h2 class="doc-h2">{{ t('doc.activity.table_title') }}</h2>
+<table class="data">
+  <thead>
+    <tr>
+      <th>{{ t('doc.activity.month') }}</th>
+      <th class="num">{{ t('doc.activity.revenue') }}</th>
+      <th class="num">{{ t('doc.activity.orders') }}</th>
+      <th class="num">{{ t('doc.activity.basket') }}</th>
+      <th class="num">{{ t('doc.activity.headcount') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in history|reverse %}
+    <tr class="{{ 'selected' if row.selected }}">
+      <td>{{ row.month|fmt_date('MMMM y')|capitalize }}</td>
+      <td class="num">{{ row.revenue|fmt_money }}</td>
+      <td class="num">{{ row.orders|fmt_number }}</td>
+      <td class="num">{{ row.basket|fmt_money(2) }}</td>
+      <td class="num">{{ row.headcount }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="doc-note">{{ t('doc.activity.note') }}</p>

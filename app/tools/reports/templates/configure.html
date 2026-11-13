@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% from "components/source_badge.html" import source_badge %}
+{% block page_title %}{{ template.name|loc }}{% endblock %}
+{% block head %}<style>{% include "reports/documents/document.css" %}</style>{% endblock %}
+{% block content %}
+<a class="back-link" href="/app/reports">{{ icon('arrow-left', 14) }} {{ t('reports.back') }}</a>
+<div class="page-head">
+  <div>
+    <h1>{{ template.name|loc }}</h1>
+    <p class="muted">{{ template.description|loc }}</p>
+  </div>
+  {{ source_badge('reports') }}
+</div>
+
+<div class="report-layout">
+  <aside class="panel report-params">
+    <h2 class="panel-title">{{ t('reports.params') }}</h2>
+    {% set has_choices = (sites if 'site' in template.params else employees) %}
+    {% if not has_choices %}
+    <p class="muted">{{ t('reports.no_site') }}</p>
+    {% else %}
+    <form class="stack" hx-get="/app/reports/{{ template.id }}/preview" hx-target="#preview" hx-trigger="load, change" hx-indicator="#preview">
+      {% if 'site' in template.params %}
+      <label>{{ t('reports.site') }}
+        <select name="site">
+          {% for site in sites %}<option value="{{ site.id }}">{{ site.name|loc }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if 'month' in template.params %}
+      <label>{{ t('reports.month') }}
+        <select name="month">
+          {% for month in months %}<option value="{{ month.strftime('%Y-%m') }}">{{ month|fmt_date('MMMM y')|capitalize }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if 'employee' in template.params %}
+      <label>{{ t('reports.employee') }}
+        <select name="employee">
+          {% for employee in employees %}
+          <option value="{{ employee.id }}" {% if employee.id == user.id %}selected{% endif %}>{{ employee.first_name }} {{ employee.last_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+    </form>
+    <p class="scope-note">
+      {{ icon('eye', 14) }}
+      {% if is_editor %}{{ t('reports.scope.editor') }}{% elif 'site' in template.params %}{{ t('reports.scope.viewer_sites') }}{% else %}{{ t('reports.scope.viewer_self') }}{% endif %}
+    </p>
+    {% endif %}
+    {% if is_editor %}
+    <button type="button" class="secondary outline edit-template" hx-get="/app/reports/{{ template.id }}/edit" hx-target="#modal-slot">
+      {{ icon('edit', 16) }} {{ t('reports.edit_template') }}
+    </button>
+    {% endif %}
+  </aside>
+
+  <section id="preview" class="report-preview">
+    <div class="preview-placeholder">{{ t('reports.preview_loading') }}</div>
+  </section>
+</div>
+<div id="modal-slot"></div>
+{% endblock %}

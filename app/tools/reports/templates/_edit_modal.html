@@ -1,0 +1,10 @@
+{% from "components/modal.html" import modal %}
+{% call modal('edit-template', t('reports.editor.title'), open=true) %}
+  <p class="soon-kicker"><span class="chip chip-soon">{{ t('common.soon') }}</span> <strong>{{ template.name|loc }}</strong></p>
+  <p>{{ t('reports.editor.text') }}</p>
+  <ul class="check-list">
+    <li>{{ icon('check', 16) }} <span>{{ t('reports.editor.point1') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('reports.editor.point2') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('reports.editor.point3') }}</span></li>
+  </ul>
+{% endcall %}

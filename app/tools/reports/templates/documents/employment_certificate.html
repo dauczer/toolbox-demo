@@ -1,0 +1,19 @@
+{% set meta = t('doc.certificate.kicker') %}
+{% include "reports/documents/_header.html" %}
+
+<h1 class="doc-title certificate-title">{{ t('doc.certificate.title') }}</h1>
+
+<div class="certificate-body">
+  <p>{{ t('doc.certificate.intro', company=company) }}</p>
+  <p class="certificate-name">{{ employee.first_name }} {{ employee.last_name }}</p>
+  <p>{{ t('doc.certificate.body', date=hire_date|fmt_date('long'), job=employee.job_title|loc) }}</p>
+  <p>{{ t('doc.certificate.purpose') }}</p>
+</div>
+
+<div class="certificate-sign">
+  <p>{{ t('doc.certificate.done', date=generated_at|fmt_date('long')) }}</p>
+  {% if signatory %}
+  <p class="signature">{{ signatory.first_name }} {{ signatory.last_name }}</p>
+  <p class="signatory"><strong>{{ signatory.first_name }} {{ signatory.last_name }}</strong><br>{{ signatory.job_title|loc }}</p>
+  {% endif %}
+</div>

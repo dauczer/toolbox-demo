@@ -1,0 +1,15 @@
+{# Enveloppe PDF (WeasyPrint). Le corps est le même gabarit que l'aperçu dans la page. #}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ template.name|loc }}</title>
+  <style>body { margin: 0; } {% include "reports/documents/document.css" %}</style>
+</head>
+<body>
+  <div class="doc">
+    {% include "reports/documents/_footer.html" %}
+    {% include body_template %}
+  </div>
+</body>
+</html>

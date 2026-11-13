@@ -1,0 +1,10 @@
+<div class="preview-bar fade-in">
+  <span class="muted">{{ icon('eye', 16) }} {{ t('reports.preview') }}</span>
+  <a role="button" href="/app/reports/{{ template.id }}/pdf?{{ query }}" download>{{ icon('download', 16) }} {{ t('reports.download') }}</a>
+</div>
+<div class="paper fade-in">
+  <div class="doc">
+    {% include body_template %}
+    {% include "reports/documents/_footer.html" %}
+  </div>
+</div>

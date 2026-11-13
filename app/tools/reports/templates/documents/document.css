@@ -1,0 +1,65 @@
+/* Feuille des documents : utilisée par l'aperçu (dans la page) et par le PDF (WeasyPrint). */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+  @bottom-center { content: element(doc-footer); width: 100%; }
+}
+.doc {
+  --doc-accent: #46608f;
+  --doc-ink: #1b2333;
+  --doc-muted: #6b7385;
+  --doc-line: #e3e6ec;
+  font-family: "Helvetica Neue", "Liberation Sans", Arial, "DejaVu Sans", sans-serif;
+  color: var(--doc-ink);
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+.doc table { border-collapse: collapse; width: 100%; margin: 0; }
+.doc td, .doc th { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.doc p { margin: 0 0 8pt; color: inherit; }
+
+.doc-header { display: table; width: 100%; border-bottom: 1.5pt solid var(--doc-ink); padding-bottom: 8pt; margin-bottom: 22pt; }
+.doc-logo { display: table-cell; font-size: 17pt; font-weight: 800; letter-spacing: -0.4pt; }
+.doc-logo::after { content: "."; color: var(--doc-accent); }
+.doc-header-meta { display: table-cell; text-align: right; vertical-align: bottom; font-size: 8pt; text-transform: uppercase; letter-spacing: 1pt; color: var(--doc-muted); }
+
+.doc-title { font-size: 20pt; line-height: 1.2; margin: 0 0 3pt; font-weight: 700; letter-spacing: -0.3pt; color: var(--doc-ink); }
+.doc-subtitle { color: var(--doc-muted); font-size: 11pt; margin-bottom: 18pt !important; }
+.doc-h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: 0.8pt; color: var(--doc-muted); margin: 20pt 0 8pt; font-weight: 600; }
+
+.doc .kpis { border-spacing: 0; table-layout: fixed; }
+.doc .kpis td { border: 0.75pt solid var(--doc-line); padding: 9pt 10pt; vertical-align: top; }
+.kpi-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--doc-muted); }
+.kpi-value { font-size: 15pt; font-weight: 700; margin: 2pt 0 1pt; white-space: nowrap; }
+.kpi-trend { font-size: 8pt; color: var(--doc-muted); }
+.trend { font-weight: 700; }
+.trend.up { color: #2f7d5b; }
+.trend.down { color: #b4483c; }
+
+.doc .chart { table-layout: fixed; }
+.doc .chart-bars td { vertical-align: bottom; text-align: center; padding: 0 9pt; border-bottom: 0.75pt solid var(--doc-ink); }
+.chart-value { font-size: 8pt; color: var(--doc-muted); margin-bottom: 3pt; }
+.bar { background: #c9d2e3; border-radius: 2pt 2pt 0 0; }
+.bar.selected { background: var(--doc-accent); }
+.doc .chart-labels td { text-align: center; font-size: 8pt; color: var(--doc-muted); padding-top: 4pt; }
+.doc .chart-labels td.selected { color: var(--doc-ink); font-weight: 700; }
+
+.doc .data th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: var(--doc-muted); font-weight: 600; padding: 5pt 6pt; border-bottom: 0.75pt solid var(--doc-ink); }
+.doc .data td { padding: 5.5pt 6pt; border-bottom: 0.5pt solid var(--doc-line); }
+.doc .data .num { text-align: right; font-variant-numeric: tabular-nums; }
+.doc .data tr.selected td { background: #eef1f7; font-weight: 700; }
+.doc-note { margin-top: 14pt !important; font-size: 8pt; color: var(--doc-muted) !important; }
+
+.certificate-title { text-align: center; margin: 46pt 0 40pt; text-transform: uppercase; letter-spacing: 1.5pt; font-size: 17pt; }
+.certificate-body { font-size: 11.5pt; line-height: 1.8; }
+.certificate-body p { margin-bottom: 14pt; }
+.certificate-name { text-align: center; font-size: 15pt; font-weight: 700; margin: 18pt 0 !important; }
+.certificate-sign { margin-top: 46pt; margin-left: 55%; font-size: 10.5pt; }
+.signature { font-family: "Snell Roundhand", "Apple Chancery", "URW Chancery L", "Z003", cursive; font-style: italic; font-size: 22pt; color: #27375c; margin: 14pt 0 2pt !important; transform: rotate(-3deg); }
+.signatory { border-top: 0.5pt solid var(--doc-line); padding-top: 5pt; color: var(--doc-muted) !important; }
+.signatory strong { color: var(--doc-ink); }
+
+.doc-footer { position: running(doc-footer); display: table; width: 100%; font-size: 8pt; color: var(--doc-muted); border-top: 0.5pt solid var(--doc-line); padding-top: 5pt; }
+.doc-footer > span { display: table-cell; }
+.doc-footer > span:last-child { text-align: right; }
+.page-number::after { content: counter(page) " / " counter(pages); }
