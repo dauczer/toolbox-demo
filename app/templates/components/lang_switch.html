@@ -1,0 +1,5 @@
+<div class="lang-switch" aria-label="{{ t('header.language') }}">
+  {% for code in config.LANGS %}
+  <a href="{{ lang_urls[code] }}" {% if code == lang %}aria-current="true"{% endif %} hreflang="{{ code }}">{{ code|upper }}</a>
+  {% endfor %}
+</div>

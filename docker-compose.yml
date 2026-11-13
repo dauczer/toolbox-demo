@@ -1,0 +1,9 @@
+services:
+  toolbox:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # groups | individual | both
+      TOOLBOX_ASSIGNMENT_MODE: both
+      TOOLBOX_SECRET_KEY: demo-secret-change-me
