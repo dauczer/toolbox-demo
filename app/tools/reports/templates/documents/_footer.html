@@ -1,4 +1,4 @@
 <div class="doc-footer">
-  <span>{{ t('doc.generated_by', product=config.PRODUCT_NAME) }} · {{ generated_at|fmt_date('long') }}</span>
+  <span>{% if texts.footer %}{{ texts.footer }} · {% endif %}{{ t('doc.generated_by', product=config.PRODUCT_NAME) }} · {{ generated_at|fmt_date('d MMMM y') }}</span>
   <span>{{ t('doc.page') }} <span class="page-number"></span></span>
 </div>

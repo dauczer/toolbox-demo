@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% block page_title %}{{ t('outbox.title') }}{% endblock %}
+{% block content %}
+<a class="back-link" href="/app/collect">{{ icon('arrow-left', 14) }} {{ t('tools.collect.name') }}</a>
+<div class="page-head">
+  <div>
+    <span class="page-icon" style="--tile-h: 168">{{ icon('send', 24) }}</span>
+    <h1>{{ t('outbox.title') }}</h1>
+    <p>{{ t('outbox.subtitle') }}</p>
+  </div>
+</div>
+
+<div class="callout callout-warn outbox-banner">{{ icon('info', 18) }} <span><strong>{{ t('outbox.banner_title') }}</strong> {{ t('outbox.banner') }}</span></div>
+
+{% if not emails %}
+<div class="panel">{{ empty_state(t('outbox.empty.title'), t('outbox.empty.text')) }}</div>
+{% else %}
+<div class="outbox" x-data="{ kind: 'all', selected: {{ selected.id if selected else 0 }} }">
+  <aside class="outbox-list panel panel-flush">
+    <div class="outbox-filters">
+      {% for k in ('all', 'third_party', 'internal') %}
+      <button type="button" class="chip" :class="kind === '{{ k }}' && 'chip-brand'" @click="kind = '{{ k }}'">{{ t('outbox.filter.' ~ k) }}</button>
+      {% endfor %}
+    </div>
+    <ul>
+      {% for email in emails %}
+      <li x-show="kind === 'all' || kind === '{{ email.audience }}'">
+        <a href="/app/collect/emails?email={{ email.id }}" class="outbox-item {{ 'is-new' if email.id > unread_from }}"
+           :class="selected === {{ email.id }} && 'is-active'"
+           hx-get="/app/collect/emails/{{ email.id }}" hx-target="#email-view" hx-swap="innerHTML"
+           @click="selected = {{ email.id }}">
+          <span class="outbox-icon kind-{{ email.kind }}">{{ icon(email_icons[email.kind], 15) }}</span>
+          <span class="outbox-item-body">
+            <span class="outbox-item-top">
+              <strong class="truncate">{{ email.to[0].name }}{% if email.to|length > 1 %} +{{ email.to|length - 1 }}{% endif %}</strong>
+              <small>{{ email.sent_on|fmt_date('d MMM') }}</small>
+            </span>
+            <span class="outbox-subject truncate">{{ t(email.subject, **email.subject_params) }}</span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+  <section id="email-view" class="outbox-view">
+    {% if selected %}{% include "collect/_outbox_email.html" %}{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

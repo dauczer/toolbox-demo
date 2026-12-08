@@ -1,0 +1,20 @@
+{% from "components/brand.html" import brand %}
+<header class="landing-nav" x-data="{ open: false }" :class="{ 'is-open': open }" @keydown.escape="open = false">
+  <div class="wrap landing-nav-inner">
+    {{ brand('/') }}
+    <nav class="landing-links" id="landing-links" aria-label="{{ t('landing.nav.label') }}">
+      {% for anchor in ('tools', 'offer', 'security', 'faq') %}
+      <a href="#{{ anchor }}" @click="open = false">{{ t('landing.nav.' ~ anchor) }}</a>
+      {% endfor %}
+    </nav>
+    <div class="landing-nav-actions">
+      {% include "components/lang_switch.html" %}
+      <a class="btn btn-primary btn-sm" href="/app/login">{{ t('landing.cta') }}</a>
+      <button type="button" class="icon-btn landing-burger" @click="open = !open" :aria-expanded="open.toString()"
+              aria-controls="landing-links" aria-label="{{ t('landing.menu') }}">
+        <span x-show="!open">{{ icon('menu', 20) }}</span>
+        <span x-show="open" x-cloak>{{ icon('x', 20) }}</span>
+      </button>
+    </div>
+  </div>
+</header>

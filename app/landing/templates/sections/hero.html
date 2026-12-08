@@ -1,17 +1,80 @@
-<section class="hero">
-  <div class="hero-bg" aria-hidden="true"><span></span><span></span></div>
+{# 1. Accroche : promesse, boutons, maquette du portail dont les tuiles apparaissent une à une. #}
+<section class="hero" id="top">
+  <div class="hero-glow" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="wrap hero-inner">
-    <p class="eyebrow rise" style="--i: 0"><span class="pulse"></span>{{ t('landing.hero.eyebrow') }}</p>
-    <h1 class="rise" style="--i: 1">{{ t('landing.hero.title') }}</h1>
+    <h1 class="hero-title display rise" style="--i: 1">{{ t('landing.hero.title') }}</h1>
     <p class="hero-sub rise" style="--i: 2">{{ t('landing.hero.subtitle', product=config.PRODUCT_NAME) }}</p>
     <div class="hero-actions rise" style="--i: 3">
-      <a role="button" class="btn-lg" href="/app/login">{{ t('landing.cta') }} {{ icon('arrow-right', 18) }}</a>
-      <a class="text-link" href="#how">{{ t('landing.hero.secondary') }}</a>
+      <a class="btn btn-primary btn-xl" href="/app/login">{{ t('landing.cta') }} <span class="icon-nudge">{{ icon('arrow-right', 18) }}</span></a>
     </div>
-    <ul class="hero-facts rise" style="--i: 4">
-      <li>{{ icon('server', 16) }} {{ t('landing.hero.fact1') }}</li>
-      <li>{{ icon('shield', 16) }} {{ t('landing.hero.fact2') }}</li>
-      <li>{{ icon('mail', 16) }} {{ t('landing.hero.fact3') }}</li>
+    <p class="hero-note rise" style="--i: 4">{{ t('landing.hero.note') }}</p>
+  </div>
+
+  <div class="wrap hero-stage">
+    <div class="hero-tilt">
+      <figure class="mock-window mock-portal" role="img" aria-label="{{ t('landing.mockup') }}">
+        <div class="mock-chrome" aria-hidden="true">
+          <span class="mock-lights"><i></i><i></i><i></i></span>
+          <span class="mock-url">{{ icon('lock', 11) }} {{ t('landing.mock.url') }}</span>
+        </div>
+        <div class="mock-appbar" aria-hidden="true">
+          <span class="brand"><span class="brand-mark">{{ icon('toolbox', 16) }}</span>{{ config.PRODUCT_NAME }}</span>
+          <span class="chip">{{ config.COMPANY_NAME }}</span>
+          <span class="spacer"></span>
+          <span class="mock-bell">{{ icon('bell', 15) }}<i></i></span>
+          <span class="avatar avatar-sm" style="--av-h: 168">JR</span>
+        </div>
+        <div class="mock-body" aria-hidden="true">
+          <div class="mock-hello">
+            <p class="display mock-h1">{{ t('portal.welcome', name=t('landing.mock.user')) }}</p>
+            <p class="mock-muted">{{ t('landing.mock.role') }} · {{ t('portal.subtitle') }}</p>
+          </div>
+          <p class="mock-section">{{ t('portal.your_tools') }}</p>
+          <div class="mock-tiles">
+            <div class="mock-tile mock-pop" style="--i: 0; --tile-h: 168">
+              <span class="mock-tile-icon">{{ icon('inbox', 18) }}</span>
+              <strong>{{ t('tools.collect.name') }}</strong>
+              <small>{{ t('tools.collect.desc') }}</small>
+              <span class="mock-tile-foot"><span class="chip chip-brand">{{ t('roles.collect.reviewer') }}</span><span class="mock-badge">2 {{ t('landing.mock.to_review') }}</span></span>
+            </div>
+            <div class="mock-tile mock-pop" style="--i: 1; --tile-h: 266">
+              <span class="mock-tile-icon">{{ icon('file-text', 18) }}</span>
+              <strong>{{ t('tools.reports.name') }}</strong>
+              <small>{{ t('tools.reports.desc') }}</small>
+              <span class="mock-tile-foot"><span class="chip chip-brand">{{ t('roles.reports.editor') }}</span><span class="mock-arrow">{{ icon('arrow-right', 13) }}</span></span>
+            </div>
+          </div>
+          <p class="mock-section">{{ t('portal.ideas') }}</p>
+          <div class="mock-soon">
+            {% for tool_id, icon_name in (('deadlines', 'clock'), ('excel_merge', 'table'), ('directory', 'users')) %}
+            <div class="mock-soon-tile mock-pop" style="--i: {{ 2 + loop.index0 }}">
+              <span class="mock-soon-icon">{{ icon(icon_name, 14) }}</span>
+              <strong>{{ t('tools.' ~ tool_id ~ '.name') }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </figure>
+
+      <div class="float-card float-1" aria-hidden="true">
+        <span class="float-icon tone-warn">{{ icon('bell', 16) }}</span>
+        <span><strong>{{ t('landing.mock.toast_reminder') }}</strong><small>{{ t('landing.mock.toast_reminder_text') }}</small></span>
+      </div>
+      <div class="float-card float-2" aria-hidden="true">
+        <span class="float-icon tone-ok">{{ icon('check', 16) }}</span>
+        <span><strong>{{ t('landing.mock.toast_valid') }}</strong><small>{{ t('landing.mock.toast_valid_text') }}</small></span>
+      </div>
+      <div class="float-card float-3" aria-hidden="true">
+        <span class="float-icon tone-info">{{ icon('file-text', 16) }}</span>
+        <span><strong>{{ t('landing.mock.toast_pdf') }}</strong><small>{{ t('landing.mock.toast_pdf_text') }}</small></span>
+        <span class="float-dl">{{ icon('download', 14) }}</span>
+      </div>
+    </div>
+
+    <ul class="hero-facts">
+      {% for icon_name in ('users', 'shield', 'zap') %}
+      <li class="reveal" style="--i: {{ loop.index0 }}">{{ icon(icon_name, 16) }} {{ t('landing.hero.fact' ~ loop.index) }}</li>
+      {% endfor %}
     </ul>
   </div>
 </section>

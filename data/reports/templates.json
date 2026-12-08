@@ -7,12 +7,54 @@
       "en": "Monthly activity report"
     },
     "description": {
-      "fr": "Chiffre d'affaires, commandes et panier moyen d'un site, mois par mois.",
-      "en": "Revenue, orders and average basket for a site, month by month."
+      "fr": "Chiffre d'affaires, chantiers en cours et heures travaillées d'une agence, mois par mois.",
+      "en": "Revenue, active sites and hours worked for a branch, month by month."
     },
     "params": [
-      "site",
+      "agency",
       "month"
+    ],
+    "texts": {
+      "title": "doc.activity.title",
+      "intro": "doc.activity.intro",
+      "comment": "doc.activity.comment",
+      "footer": "doc.footer_default"
+    },
+    "sections": [
+      {
+        "id": "kpis",
+        "visible": true
+      },
+      {
+        "id": "chart",
+        "visible": true
+      },
+      {
+        "id": "table",
+        "visible": true
+      },
+      {
+        "id": "comment",
+        "visible": false
+      }
+    ],
+    "columns": [
+      {
+        "id": "revenue",
+        "visible": true
+      },
+      {
+        "id": "active_sites",
+        "visible": true
+      },
+      {
+        "id": "hours",
+        "visible": true
+      },
+      {
+        "id": "headcount",
+        "visible": true
+      }
     ]
   },
   {
@@ -28,6 +70,93 @@
     },
     "params": [
       "employee"
+    ],
+    "texts": {
+      "title": "doc.certificate.title",
+      "purpose": "doc.certificate.purpose",
+      "signatory_name": null,
+      "signatory_role": null,
+      "footer": "doc.footer_default"
+    },
+    "sections": [
+      {
+        "id": "signature",
+        "visible": true
+      }
+    ],
+    "columns": []
+  },
+  {
+    "id": "site_summary",
+    "icon": "hard-hat",
+    "name": {
+      "fr": "Synthèse de chantiers",
+      "en": "Construction sites summary"
+    },
+    "description": {
+      "fr": "À partir de votre export Excel ou CSV : avancement, budgets et chantiers en retard, en une page.",
+      "en": "From your Excel or CSV export: progress, budgets and late sites, on one page."
+    },
+    "params": [
+      "file"
+    ],
+    "texts": {
+      "title": "doc.sites.title",
+      "intro": "doc.sites.intro",
+      "comment": "doc.sites.comment",
+      "footer": "doc.footer_default"
+    },
+    "sections": [
+      {
+        "id": "kpis",
+        "visible": true
+      },
+      {
+        "id": "chart",
+        "visible": true
+      },
+      {
+        "id": "table",
+        "visible": true
+      },
+      {
+        "id": "comment",
+        "visible": false
+      }
+    ],
+    "columns": [
+      {
+        "id": "client",
+        "visible": false
+      },
+      {
+        "id": "city",
+        "visible": true
+      },
+      {
+        "id": "manager",
+        "visible": false
+      },
+      {
+        "id": "status",
+        "visible": true
+      },
+      {
+        "id": "progress",
+        "visible": true
+      },
+      {
+        "id": "budget",
+        "visible": true
+      },
+      {
+        "id": "spent",
+        "visible": true
+      },
+      {
+        "id": "end",
+        "visible": true
+      }
     ]
   }
 ]

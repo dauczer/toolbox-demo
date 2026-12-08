@@ -3,24 +3,27 @@
 {% from "components/modal.html" import modal %}
 {% block page_title %}{{ t('portal.title') }}{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div>
-    <h1>{{ t('portal.welcome', name=user.first_name) }}</h1>
-    <p class="muted">{{ user.job_title|loc }} · {{ t('portal.subtitle') }}</p>
+<section class="home-hero">
+  <div class="home-head">
+    <div>
+      <h1 class="display">{{ t('portal.welcome', name=user.first_name) }}</h1>
+      <p>{{ user.job_title|loc }} · {{ t('portal.subtitle') }}</p>
+    </div>
+    {{ source_badge('portal') }}
   </div>
-  {{ source_badge('portal') }}
-</div>
+</section>
 
-<div class="tiles">
+<div class="tiles" data-tour-step="1" data-tour-text="{{ t('tour.portal.tiles') }}">
   {% for tool in active_tools if tool.id in accesses %}
-  <a class="tile" href="{{ tool.url }}" style="--i: {{ loop.index0 }}">
+  <a class="tile tile-{{ tool.id }}" href="{{ tool.url }}" style="--i: {{ loop.index0 }}">
     <span class="tile-icon">{{ icon(tool.icon, 22) }}</span>
     <span class="tile-body">
       <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
       <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
     </span>
     <span class="tile-foot">
-      <span class="chip">{{ t('roles.' ~ tool.id ~ '.' ~ accesses[tool.id].role) }}</span>
+      <span class="chip chip-brand">{{ t('roles.' ~ tool.id ~ '.' ~ accesses[tool.id].role) }}</span>
+      {% if badges[tool.id] %}<span class="tile-badge">{{ t(badges[tool.id].label, n=badges[tool.id].n) }}</span>{% endif %}
       <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
     </span>
   </a>
@@ -39,28 +42,30 @@
     </span>
   </a>
   {% endif %}
-
-  {% for tool in soon_tools %}
-  <button type="button" class="tile tile-soon" style="--i: {{ accesses|length + loop.index }}"
-          @click="$dispatch('open-modal', {value: 'soon-{{ tool.id }}'})">
-    <span class="tile-icon">{{ icon(tool.icon, 22) }}</span>
-    <span class="tile-body">
-      <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
-      <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
-    </span>
-    <span class="tile-foot"><span class="chip chip-soon">{{ t('common.soon') }}</span></span>
-  </button>
-  {% endfor %}
 </div>
 
 {% if not accesses and not user.is_superadmin %}
 <p class="muted no-tools">{{ t('portal.no_tools') }}</p>
 {% endif %}
 
+<h2 class="section-title">{{ t('portal.ideas') }}</h2>
+<div class="tiles tiles-soon" data-tour-step="2" data-tour-text="{{ t('tour.portal.soon') }}">
+  {% for tool in soon_tools %}
+  <button type="button" class="tile tile-soon" style="--i: {{ loop.index0 + 3 }}"
+          @click="$dispatch('open-modal', {value: 'soon-{{ tool.id }}'})">
+    <span class="tile-icon">{{ icon(tool.icon, 20) }}</span>
+    <span class="tile-body">
+      <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
+      <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
+    </span>
+  </button>
+  {% endfor %}
+</div>
+
 {% for tool in soon_tools %}
 {% call modal('soon-' ~ tool.id, t('tools.' ~ tool.id ~ '.name')) %}
-  <p class="soon-kicker"><span class="chip chip-soon">{{ t('common.soon') }}</span></p>
   <p>{{ t('tools.' ~ tool.id ~ '.soon') }}</p>
+  <p class="muted small">{{ t('portal.soon_footer') }}</p>
 {% endcall %}
 {% endfor %}
 {% endblock %}

@@ -1,0 +1,92 @@
+{# Un document demandé, avec son état et, si besoin, le formulaire de dépôt.
+   Variables : doc, token, max_mb ; après un dépôt : just_sent ou error. #}
+{% set doc_id = doc.type.id %}
+{% set needs = doc.state in ('missing', 'rejected', 'expired') %}
+{% set state_icons = {'missing': 'upload', 'rejected': 'x-circle', 'expired': 'alert', 'expiring': 'hourglass', 'pending': 'clock', 'valid': 'check-circle'} %}
+{% set formats = doc.type.formats|map('upper')|join(', ') %}
+<article class="p-doc p-doc-{{ doc.state }} {{ 'is-just-sent' if just_sent }}" id="doc-{{ doc_id }}"
+         x-data="upload({ open: {{ 'true' if (needs or error) else 'false' }}, maxMb: {{ max_mb }}, formats: {{ doc.type.formats|tojson|forceescape }},
+                          units: {{ {'kb': t('public.kb'), 'mb': t('public.mb')}|tojson|forceescape }},
+                          errFormat: {{ t('collect.error.bad_format', formats=formats)|tojson|forceescape }},
+                          errSize: {{ t('collect.error.too_big', max=max_mb)|tojson|forceescape }} })">
+  <header class="p-doc-head">
+    <span class="p-doc-icon">{{ icon(state_icons[doc.state], 20) }}</span>
+    <div class="p-doc-title">
+      <h2>{{ doc.type.name|loc }}</h2>
+      <p>
+        {%- if doc.state == 'missing' -%}{{ t('public.detail.missing') }}
+        {%- elif doc.state == 'rejected' -%}{{ t('public.detail.rejected', date=doc.latest.reviewed_on|fmt_date('d MMMM')) }}
+        {%- elif doc.state == 'expired' -%}{{ t('public.detail.expired', date=doc.expires_on|fmt_date('d MMMM y')) }}
+        {%- elif doc.state == 'expiring' -%}{{ t('public.detail.expiring', date=doc.expires_on|fmt_date('d MMMM y')) }}
+        {%- elif doc.state == 'pending' -%}{{ t('public.detail.pending', date=doc.latest.submitted_on|fmt_date('d MMMM'), company=identity.logo_text) }}
+        {%- elif doc.expires_on -%}{{ t('public.detail.valid_until', date=doc.expires_on|fmt_date('d MMMM y')) }}
+        {%- else -%}{{ t('public.detail.valid') }}{%- endif -%}
+      </p>
+    </div>
+    <span class="pill pill-{{ doc.state }}">{{ t('public.status.' ~ doc.state) }}</span>
+  </header>
+
+  {% if doc.state == 'rejected' and doc.latest.reason %}
+  <div class="callout callout-danger p-reason">{{ icon('message', 16) }} <span><strong>{{ t('public.reason') }} :</strong> {{ doc.latest.reason|loc }}</span></div>
+  {% endif %}
+
+  {% if just_sent %}
+  <div class="p-thanks" role="status">
+    <svg class="p-thanks-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L38 19"/></svg>
+    <div>
+      <strong>{{ t('public.thanks.title') }}</strong>
+      <span>{{ t('public.thanks.text', company=identity.logo_text) }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if doc.state != 'pending' %}
+  {% if not needs %}
+  <button type="button" class="link-btn p-renew" x-show="!open" @click="open = true">{{ icon('upload', 14) }} {{ t('public.renew' if doc.state == 'expiring' else 'public.replace') }}</button>
+  {% endif %}
+  <form class="p-form" x-show="open" {% if not needs and not error %}x-cloak x-transition.opacity{% endif %}
+        method="post" action="/p/{{ token }}/documents/{{ doc_id }}" enctype="multipart/form-data"
+        hx-post="/p/{{ token }}/documents/{{ doc_id }}" hx-encoding="multipart/form-data"
+        hx-target="#doc-{{ doc_id }}" hx-swap="outerHTML swap:450ms"
+        @submit="if (!file || !check()) $event.preventDefault()"
+        @htmx:before-request="sending = true; progress = 8"
+        @htmx:xhr:progress="if ($event.detail.lengthComputable) progress = Math.max(progress, Math.round($event.detail.loaded / $event.detail.total * 92))"
+        @htmx:after-request="progress = 100">
+    {% if needs and doc.type.hint %}<p class="p-hint">{{ icon('info', 15) }} <span>{{ doc.type.hint|loc }}</span></p>{% endif %}
+    <label class="dropzone" :class="{ 'is-over': over, 'has-file': file, 'has-error': clientError }"
+           @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="drop($event)">
+      <input type="file" name="file" accept="{% for f in doc.type.formats %}.{{ f }}{% if f == 'jpg' %},.jpeg{% endif %}{{ ',' if not loop.last }}{% endfor %}"
+             x-ref="input" @change="pick($event)" required>
+      <span class="icon-tile" x-show="!file">{{ icon('upload', 20) }}</span>
+      <span class="icon-tile is-file" x-show="file" x-cloak>{{ icon('file', 20) }}</span>
+      <span x-show="!file">
+        <strong class="only-pointer">{{ t('public.drop.title') }}</strong><span class="only-pointer"> {{ t('public.drop.or') }}</span>
+        <strong class="only-touch">{{ t('public.drop.touch') }}</strong>
+      </span>
+      <span x-show="file" x-cloak><strong x-text="file && file.name"></strong> · <span x-text="size"></span></span>
+      <small x-show="!file">{{ t('public.drop.formats', formats=formats, max=max_mb) }}</small>
+      <small x-show="file" x-cloak class="p-change">{{ t('public.drop.change') }}</small>
+    </label>
+
+    {% if doc.type.validity_months %}
+    <div class="field p-expiry">
+      <label for="exp-{{ doc_id }}">{{ t('public.expiry.label') }}</label>
+      <input type="date" id="exp-{{ doc_id }}" name="expires_on" required
+             min="{{ today.isoformat() }}" max="{{ doc.expiry_max.isoformat() }}" value="{{ doc.expiry_demo.isoformat() }}">
+      <span class="field-hint">{{ icon('sparkles', 13) }} {{ t('public.expiry.demo') }}</span>
+    </div>
+    {% endif %}
+
+    <p class="field-error" role="alert" x-show="clientError" x-text="clientError" x-cloak></p>
+    {% if error %}<p class="field-error server-error" role="alert" x-show="!clientError">{{ icon('alert', 15) }} {{ error }}</p>{% endif %}
+
+    <div class="progress p-progress" x-show="sending" x-cloak><span :style="`--value: ${progress}%`"></span></div>
+
+    <div class="p-actions">
+      <button type="submit" class="btn btn-primary btn-lg" :disabled="!file || sending || clientError">{{ icon('send', 17) }} {{ t('public.send') }}</button>
+      {% if not needs %}<button type="button" class="btn btn-ghost btn-lg" @click="open = false; reset()">{{ t('common.cancel') }}</button>{% endif %}
+    </div>
+    <a class="p-sample" href="/p/{{ token }}/sample/{{ doc_id }}.pdf" download>{{ icon('download', 14) }} {{ t('public.demo.sample') }}</a>
+  </form>
+  {% endif %}
+</article>

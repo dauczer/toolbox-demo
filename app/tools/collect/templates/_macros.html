@@ -1,0 +1,69 @@
+{# Petits morceaux réutilisés par les écrans de la collecte. #}
+
+{% macro state_label(doc) -%}
+{%- if doc.state == 'expiring' -%}{{ t('collect.state.expiring_in', n=doc.days_left) if doc.days_left > 0 else t('collect.state.expiring_today') }}
+{%- elif doc.state == 'valid' and doc.expires_on -%}{{ t('collect.state.valid_until', date=doc.expires_on|fmt_date('d MMM y')) }}
+{%- elif doc.state == 'expired' -%}{{ t('collect.state.expired_on', date=doc.expires_on|fmt_date('d MMM y')) }}
+{%- else -%}{{ t('collect.state.' ~ doc.state) }}{%- endif -%}
+{%- endmacro %}
+
+{% macro doc_chip(doc) %}
+<span class="doc-chip doc-{{ doc.state }}" title="{{ doc.type.name|loc }} — {{ state_label(doc) }}">{{ doc.type.short|loc }}</span>
+{% endmacro %}
+
+{% macro status_pill(status, size='') %}
+<span class="pill pill-{{ status }} {{ 'pill-lg' if size == 'lg' }}">{{ t('collect.status.' ~ status) }}</span>
+{% endmacro %}
+
+{# Détails passés à l'aperçu : un dépôt du jeu de démo s'affiche en HTML (lisible partout),
+   un vrai fichier tel quel ; « Ouvrir » donne toujours le fichier (PDF d'exemple pour la démo). #}
+{% macro preview_detail(sub) -%}
+{%- set file_url = '/app/collect/files/' ~ sub.id -%}
+{{ {'url': file_url ~ ('?view=page' if sub.file.data is none else ''), 'href': file_url, 'name': sub.file.name,
+    'image': sub.file.content_type.startswith('image/')}|tojson|forceescape }}
+{%- endmacro %}
+
+{% macro file_link(sub, label=None) %}
+<a class="file-chip" href="/app/collect/files/{{ sub.id }}" target="_blank" rel="noopener"
+   @click.prevent="$dispatch('preview-file', {{ preview_detail(sub) }})">
+  {{ icon('image' if sub.file.content_type.startswith('image/') else 'file', 15) }}
+  <span class="truncate">{{ label or sub.file.name }}</span>
+  {% if sub.file.size %}<small>{{ (sub.file.size / 1024)|round|int }} Ko</small>{% endif %}
+</a>
+{% endmacro %}
+
+{# Aperçu plein écran d'un fichier (PDF, image ou exemple HTML), ouvert par l'événement preview-file. #}
+{% macro file_preview() %}
+<div class="modal" x-data="{ open: false, url: '', href: '', name: '', image: false }" x-show="open" x-cloak
+     @preview-file.window="({url, href, name, image} = $event.detail); open = true"
+     @keydown.escape.window="open = false" x-transition.opacity.duration.200ms role="dialog" aria-modal="true">
+  <div class="modal-backdrop" @click="open = false"></div>
+  <div class="modal-panel modal-file">
+    <header class="modal-header">
+      <h3 class="truncate" x-text="name"></h3>
+      <a class="btn btn-sm" :href="href" target="_blank" rel="noopener">{{ icon('external', 14) }} {{ t('collect.open_file') }}</a>
+      <button type="button" class="icon-btn" @click="open = false" aria-label="{{ t('common.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+    <div class="file-frame">
+      <template x-if="open && image"><img :src="url" :alt="name"></template>
+      <template x-if="open && !image"><iframe :src="url" :title="name"></iframe></template>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{# Modale « Vérification automatique » : l'option IA de la vraie version, décrite, sans appel réel. #}
+{% macro ai_badge() %}
+{% from "components/modal.html" import modal %}
+<button type="button" class="source-badge ai-badge" @click="$dispatch('open-modal', {value: 'collect-ai'})">{{ icon('sparkles', 14) }} {{ t('collect.ai.badge') }}</button>
+{% call modal('collect-ai', t('collect.ai.title')) %}
+  <p class="soon-kicker"><span class="chip chip-soon">{{ t('collect.ai.kicker') }}</span></p>
+  <p>{{ t('collect.ai.intro') }}</p>
+  <ul class="check-list">
+    <li>{{ icon('check', 16) }} <span>{{ t('collect.ai.type') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('collect.ai.date') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('collect.ai.siret') }}</span></li>
+  </ul>
+  <p class="muted small">{{ t('collect.ai.footer') }}</p>
+{% endcall %}
+{% endmacro %}

@@ -1,23 +1,18 @@
-<section class="section" id="security">
+{# Sécurité et données : une bande courte, quatre engagements. #}
+<section class="section section-tint" id="security">
   <div class="wrap">
-    <div class="security reveal">
-      <div class="security-head">
-        <p class="kicker">{{ t('landing.security.kicker') }}</p>
-        <h2>{{ t('landing.security.title') }}</h2>
-        <p>{{ t('landing.security.lead', product=config.PRODUCT_NAME) }}</p>
-        <a role="button" class="contrast" href="/app/login">{{ t('landing.cta') }} {{ icon('arrow-right', 16) }}</a>
-      </div>
-      <ul class="security-list">
-        {% for key, icon_name in (('hosted', 'server'), ('vpn', 'shield'), ('data', 'lock'), ('groups', 'users')) %}
-        <li>
-          <span class="card-icon">{{ icon(icon_name, 18) }}</span>
-          <div>
-            <strong>{{ t('landing.security.' ~ key ~ '.title') }}</strong>
-            <span>{{ t('landing.security.' ~ key ~ '.text') }}</span>
-          </div>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.security.title') }}</h2>
+      <p class="section-lead">{{ t('landing.security.lead') }}</p>
+    </header>
+    <ul class="security-grid">
+      {% for key, icon_name in (('instance', 'server'), ('roles', 'users'), ('backups', 'history'), ('resale', 'lock')) %}
+      <li class="reveal" style="--i: {{ loop.index0 }}">
+        <span class="security-icon">{{ icon(icon_name, 18) }}</span>
+        <strong>{{ t('landing.security.' ~ key ~ '.title') }}</strong>
+        <small>{{ t('landing.security.' ~ key ~ '.text') }}</small>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>

@@ -1,0 +1,52 @@
+{# Panneau « Guide de la démo » : bouton flottant + panneau latéral avec le scénario (app/portal/guide.py). #}
+<div class="guide" x-data="guide({{ guide_steps|tojson|forceescape }}, '{{ user.id if user else '' }}', '{{ request.url.path }}')"
+     @keydown.escape.window="open = false" @open-guide.window="open = true">
+  <button type="button" class="guide-fab" @click="open = !open" :aria-expanded="open.toString()" aria-controls="guide-panel">
+    {{ icon('compass', 18) }} <span>{{ t('guide.title') }}</span>
+    <span class="guide-count" x-text="count + ' / ' + steps.length">0 / {{ guide_steps|length }}</span>
+  </button>
+  <aside class="guide-panel" id="guide-panel" x-show="open" x-cloak x-transition:enter="guide-enter" x-transition:enter-start="guide-from"
+         x-transition:leave="guide-leave" x-transition:leave-end="guide-from" aria-label="{{ t('guide.title') }}">
+    <header class="guide-head">
+      <div>
+        <h2>{{ t('guide.title') }}</h2>
+        <p>{{ t('guide.intro') }}</p>
+      </div>
+      <button type="button" class="icon-btn" @click="open = false" aria-label="{{ t('common.close') }}">{{ icon('x', 18) }}</button>
+    </header>
+    <div class="guide-progress"><i :style="`width: ${count / steps.length * 100}%`"></i></div>
+    <ol class="guide-steps">
+      {% for step in guide_steps %}
+      <li class="guide-step" :class="{ 'is-done': isDone('{{ step.id }}'), 'is-current': current === '{{ step.id }}' }">
+        <button type="button" class="guide-check" @click="toggle('{{ step.id }}')" :aria-pressed="isDone('{{ step.id }}').toString()"
+                aria-label="{{ t('guide.mark_done') }}"><span>{{ step.number }}</span>{{ icon('check', 13) }}</button>
+        <div class="guide-step-body">
+          <strong>{{ t('guide.step.' ~ step.id ~ '.title') }}</strong>
+          <p>{{ t('guide.step.' ~ step.id ~ '.text') }}</p>
+          <div class="guide-step-actions">
+            {% if step.user %}
+            {% set account = demo_accounts|selectattr('id', 'equalto', step.user)|first %}
+            <span class="guide-as"><span class="avatar avatar-sm" style="--av-h: {{ step.user|hue }}">{{ account|initials }}</span>{{ account.first_name }}</span>
+            {% endif %}
+            {% if step.action %}
+            <form method="post" action="{{ step.goto }}">
+              <button type="submit" class="btn btn-sm btn-soft">{{ icon('fast-forward', 13) }} {{ t('demo.advance') }}</button>
+            </form>
+            {% elif step.goto %}
+            <a class="btn btn-sm btn-soft" href="{{ step.goto }}" {% if step.new_tab %}target="_blank" rel="noopener"{% endif %}>
+              {{ t('guide.goto') }} {{ icon('external' if step.new_tab else 'arrow-right', 13) }}</a>
+            {% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <footer class="guide-foot">
+      <button type="button" class="btn btn-sm btn-ghost" x-show="hasTour" @click="open = false; window.startTour && window.startTour(true)">{{ icon('play', 13) }} {{ t('guide.tour_again') }}</button>
+      <form method="post" action="/app/reset" data-reset-demo>
+        <button type="submit" class="btn btn-sm btn-ghost">{{ icon('refresh', 13) }} {{ t('header.reset') }}</button>
+      </form>
+      <a class="btn btn-sm btn-ghost" href="/">{{ icon('arrow-left', 13) }} {{ t('header.back_to_site') }}</a>
+    </footer>
+  </aside>
+</div>

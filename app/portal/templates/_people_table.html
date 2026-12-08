@@ -1,6 +1,6 @@
 {# Tableau « Par personne ». Renvoyé aussi en hors-bande (oob) après chaque changement de droit. #}
 <div id="people-table" class="table-scroll" {% if oob %}hx-swap-oob="true"{% endif %}>
-  <table class="matrix people">
+  <table class="table matrix">
     <thead>
       <tr>
         <th>{{ t('admin.col.person') }}</th>
@@ -17,24 +17,25 @@
           data-search="{{ (person.first_name ~ ' ' ~ person.last_name ~ ' ' ~ person.email)|lower }}">
         <td>
           <div class="person">
-            <span class="avatar">{{ person.first_name[0] }}{{ person.last_name[0] }}</span>
+            <span class="avatar" style="--av-h: {{ person.id|hue }}">{{ person|initials }}</span>
             <div>
               <strong>{{ person.first_name }} {{ person.last_name }}</strong>
-              <small>{{ person.email }}</small>
+              <small>{{ person.job_title|loc }}</small>
             </div>
           </div>
         </td>
         <td>
           {% for group in row.groups %}
           <span class="origin origin-{{ group.source }}" title="{{ t('admin.source.' ~ group.source) }}">{{ group.name }}</span>
-          {% else %}<span class="muted">—</span>{% endfor %}
+          {% else %}<span class="faint">—</span>{% endfor %}
         </td>
         {% if direct_editable %}
         <td>
+          <div class="access-list">
           {% for tool in active_tools %}
-          <label class="direct">
+          <label class="access-line">
             <span>{{ t('tools.' ~ tool.id ~ '.short') }}</span>
-            <select class="role-select {{ 'is-set' if row.direct[tool.id] }}" name="role"
+            <select class="role-select {{ 'is-set' if row.direct[tool.id] }}" name="role" aria-label="{{ person.first_name }} {{ person.last_name }} — {{ t('tools.' ~ tool.id ~ '.name') }}"
                     hx-post="/app/admin/assignments" hx-swap="none"
                     hx-vals='{"subject_type": "user", "subject_id": "{{ person.id }}", "tool_id": "{{ tool.id }}"}'>
               <option value="">—</option>
@@ -44,25 +45,28 @@
             </select>
           </label>
           {% endfor %}
+          </div>
         </td>
         {% endif %}
         <td>
+          <div class="access-list">
           {% for tool in active_tools %}
           {% set access = row.effective[tool.id] %}
-          <div class="effective {{ 'none' if not access }}">
+          <div class="access-line {{ 'none' if not access }}">
             <span>{{ t('tools.' ~ tool.id ~ '.short') }}</span>
             {% if access %}
             <strong>{{ t('roles.' ~ tool.id ~ '.' ~ access.role) }}</strong>
             <small>{% if access.via == 'group' %}{{ t('admin.via.group', group=access.group_name) }}{% else %}{{ t('admin.via.' ~ access.via) }}{% endif %}</small>
             {% else %}
-            <small>{{ t('admin.no_access') }}</small>
+            <strong>{{ t('admin.no_access') }}</strong>
             {% endif %}
           </div>
           {% endfor %}
+          </div>
         </td>
         <td class="center">
           <input type="checkbox" role="switch" name="value" value="1" aria-label="{{ t('admin.superadmin') }} — {{ person.first_name }} {{ person.last_name }}"
-                 {% if person.is_superadmin %}checked{% endif %}
+                 {% if person.is_superadmin %}checked {% endif %}
                  {% if person.id == user.id %}disabled title="{{ t('admin.self_superadmin') }}"{% endif %}
                  hx-post="/app/admin/users/{{ person.id }}/superadmin" hx-swap="none">
         </td>

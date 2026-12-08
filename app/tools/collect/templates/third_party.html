@@ -1,0 +1,133 @@
+{% extends "app_base.html" %}
+{% from "components/source_badge.html" import source_badge %}
+{% from "collect/_macros.html" import state_label, status_pill, file_link, file_preview %}
+{% block page_title %}{{ tp.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="/app/collect">{{ icon('arrow-left', 14) }} {{ t('collect.back') }}</a>
+
+<section class="tp-hero status-{{ status }}">
+  <div class="tp-hero-main">
+    <span class="tp-avatar tp-avatar-lg" style="--av-h: {{ tp.id|hue }}">{{ tp.name[:1] }}{{ (tp.name.split(' ')[1] if ' ' in tp.name else tp.name[1:2])[:1]|upper }}</span>
+    <div>
+      <div class="row-tight">{{ status_pill(status, 'lg') }}{% if not tp.active %}<span class="chip">{{ t('collect.tp.inactive') }}</span>{% endif %}</div>
+      <h1>{{ tp.name }}</h1>
+      <p class="tp-meta">
+        <span>{{ icon('hard-hat', 14) }} {{ profile.name|loc }}</span>
+        <span>{{ icon('map-pin', 14) }} {{ tp.city }}</span>
+        <span>{{ t('collect.siret') }} <span class="tabular">{{ tp.siret[:3] }} {{ tp.siret[3:6] }} {{ tp.siret[6:9] }} {{ tp.siret[9:] }}</span></span>
+      </p>
+      <p class="tp-meta"><span>{{ icon('users', 14) }} {{ tp.contact.name }}</span><span>{{ icon('mail', 14) }} {{ tp.contact.email }}</span></p>
+    </div>
+  </div>
+  <div class="tp-hero-actions" data-tour-step="2" data-tour-text="{{ t('tour.tp.portal') }}">
+    <a class="btn btn-primary btn-lg" href="{{ portal_url }}" target="_blank" rel="noopener">{{ icon('external', 16) }} {{ t('collect.open_portal') }}</a>
+    <div class="row-tight">
+      <button type="button" class="btn" x-data="{ copied: false }"
+              @click="navigator.clipboard.writeText(new URL('{{ portal_url }}', location.origin).href).then(() => { copied = true; $dispatch('toast', {value: {{ t('collect.toast.link_copied')|tojson|forceescape }}}); setTimeout(() => copied = false, 2000) })">
+        <span x-show="!copied">{{ icon('link', 15) }}</span><span x-show="copied" x-cloak>{{ icon('check', 15) }}</span> {{ t('collect.copy_link') }}
+      </button>
+      {% if is_reviewer %}
+      <form method="post" action="/app/collect/third-parties/{{ tp.id }}/remind">
+        <button type="submit" class="btn">{{ icon('bell', 15) }} {{ t('collect.remind_now') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="tp-layout">
+  <section>
+    <h2 class="section-title">{{ t('collect.tp.documents') }}</h2>
+    <div class="doc-list" data-tour-step="1" data-tour-text="{{ t('tour.tp.documents') }}">
+      {% for doc_id, doc in docs.items() %}
+      {% set latest = doc.latest %}
+      <article class="doc-card doc-card-{{ doc.state }}" style="--i: {{ loop.index0 }}">
+        <header class="doc-card-head">
+          <span class="doc-card-icon">{{ icon('file-text', 18) }}</span>
+          <div class="doc-card-title">
+            <strong>{{ doc.type.name|loc }}</strong>
+            <small>{% if doc.type.validity_months %}{{ t('collect.validity', n=doc.type.validity_months) }}{% else %}{{ t('collect.validity_permanent') }}{% endif %}</small>
+          </div>
+          <span class="pill pill-{{ doc.state }}">{{ state_label(doc) }}</span>
+        </header>
+
+        {% if latest %}
+        <div class="doc-card-body">
+          <dl class="doc-dates">
+            <div><dt>{{ t('collect.submitted_on') }}</dt><dd>{{ latest.submitted_on|fmt_date('d MMM y') }}</dd></div>
+            {% if latest.expires_on %}<div><dt>{{ t('collect.expires_on') }}</dt><dd>{{ latest.expires_on|fmt_date('d MMM y') }}</dd></div>{% endif %}
+            {% if latest.reviewer_id and latest.status != 'pending' %}<div><dt>{{ t('collect.reviewed_by') }}</dt><dd>{{ (store_users[latest.reviewer_id].first_name if latest.reviewer_id in store_users else '—') }}</dd></div>{% endif %}
+          </dl>
+          {{ file_link(latest) }}
+        </div>
+        {% if doc.valid and doc.valid.id != latest.id %}
+        <p class="doc-note">{{ icon('info', 14) }} {{ t('collect.previous_valid', date=doc.valid.expires_on|fmt_date('d MMM y') if doc.valid.expires_on else '—') }}</p>
+        {% endif %}
+        {% if latest.status == 'rejected' %}
+        <p class="doc-reason">{{ icon('x-circle', 15) }} <span><strong>{{ t('collect.rejected_reason') }}</strong> {{ latest.reason|loc }}</span></p>
+        {% endif %}
+        {% if latest.status == 'pending' %}
+          {% if is_reviewer %}
+          <div class="review-actions" x-data="{ rejecting: false }">
+            <form method="post" action="/app/collect/submissions/{{ latest.id }}/review" class="row-tight" x-show="!rejecting">
+              <input type="hidden" name="back" value="/app/collect/third-parties/{{ tp.id }}">
+              <button type="submit" name="decision" value="accepted" class="btn btn-success">{{ icon('check', 15) }} {{ t('collect.accept') }}</button>
+              <button type="button" class="btn btn-danger" @click="rejecting = true; $nextTick(() => $refs.reason.focus())">{{ icon('x', 15) }} {{ t('collect.reject') }}</button>
+            </form>
+            <form method="post" action="/app/collect/submissions/{{ latest.id }}/review" class="reject-form" x-show="rejecting" x-cloak>
+              <input type="hidden" name="back" value="/app/collect/third-parties/{{ tp.id }}">
+              <input type="hidden" name="decision" value="rejected">
+              <label class="field"><span class="field-label">{{ t('collect.reject_reason') }}</span>
+                <textarea name="reason" x-ref="reason" required rows="2" placeholder="{{ t('collect.reject_placeholder') }}"></textarea>
+              </label>
+              <div class="row-tight">
+                <button type="submit" class="btn btn-danger">{{ t('collect.reject_confirm') }}</button>
+                <button type="button" class="btn btn-ghost" @click="rejecting = false">{{ t('common.cancel') }}</button>
+              </div>
+            </form>
+          </div>
+          {% else %}
+          <p class="doc-note">{{ icon('hourglass', 14) }} {{ t('collect.pending_note') }}</p>
+          {% endif %}
+        {% endif %}
+        {% else %}
+        <p class="doc-empty">{{ t('collect.never_submitted') }}</p>
+        {% endif %}
+
+        {% if deposits[doc_id]|length > 1 %}
+        <details class="doc-older">
+          <summary>{{ t('collect.older', n=deposits[doc_id]|length - 1) }}</summary>
+          <ul>
+            {% for sub in deposits[doc_id][1:] %}
+            <li><span class="pill pill-{{ sub.status }}">{{ t('collect.sub_status.' ~ sub.status) }}</span> {{ sub.submitted_on|fmt_date('d MMM y') }} {{ file_link(sub) }}</li>
+            {% endfor %}
+          </ul>
+        </details>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside>
+    <h2 class="section-title">{{ t('collect.tp.history') }}</h2>
+    <ol class="timeline" data-tour-step="3" data-tour-text="{{ t('tour.tp.history') }}">
+      {% for event in events %}
+      {% set doc_type = docs[event.doc].type if event.doc in docs else None %}
+      <li class="tl-item tl-{{ event.kind }}">
+        <span class="tl-dot">{{ icon(event_icons[event.kind], 13) }}</span>
+        <div class="tl-body">
+          <p>
+            {{ t('collect.event.' ~ event.kind, doc=(doc_type.short|loc if doc_type else ''), actor=(store_users[event.actor].first_name if event.actor and event.actor in store_users else '')) }}
+            {% if event.threshold and event.kind == 'reminder' %}<span class="faint">· {{ t('collect.event.after_days', n=event.threshold) }}</span>{% endif %}
+            {% if event.threshold and event.kind == 'expiry' %}<span class="faint">· {{ t('collect.event.before_days', n=event.threshold) }}</span>{% endif %}
+          </p>
+          <small>{{ event.date|fmt_date('d MMM y') }}{% if event.email %} · <a href="/app/collect/emails?email={{ event.email }}">{{ t('collect.event.see_email') }}</a>{% endif %}</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{{ file_preview() }}
+{% endblock %}

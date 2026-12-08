@@ -51,3 +51,29 @@ def test_lang_param_sets_cookie_and_translates(client):
     assert "See the demo" in response.text
     assert "See the demo" in client.get("/").text  # le cookie prend le relais
     assert "Voir la démo" in client.get("/?lang=fr").text
+
+
+def test_every_literal_key_used_in_templates_exists():
+    """Les clés écrites en dur dans les templates (t('…')) existent dans les dictionnaires."""
+    import re
+
+    from app.config import APP_DIR
+
+    pattern = re.compile(r"""\bt\(\s*['"]([\w.\-]+)['"]\s*[,)]""")
+    missing = set()
+    for path in APP_DIR.rglob("*.html"):
+        for key in pattern.findall(path.read_text(encoding="utf-8")):
+            if key not in i18n.TRANSLATIONS["fr"]:
+                missing.add(f"{path.relative_to(APP_DIR)}: {key}")
+    assert not missing, sorted(missing)
+
+
+def test_singular_form_is_used_for_one():
+    from app.i18n import set_lang, t
+
+    set_lang("fr")
+    assert t("collect.email.reminder.subject", n=1) == "Rappel : un document à nous transmettre"
+    assert t("collect.email.reminder.subject", n=3) == "Rappel : 3 documents à nous transmettre"
+    set_lang("en")
+    assert t("admin.members", n=0) == "0 members"
+    assert t("admin.members", n=1) == "1 member"

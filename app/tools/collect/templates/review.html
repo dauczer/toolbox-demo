@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "collect/_macros.html" import file_preview, preview_detail %}
+{% block page_title %}{{ t('collect.review.title') }}{% endblock %}
+{% block content %}
+<a class="back-link" href="/app/collect">{{ icon('arrow-left', 14) }} {{ t('collect.back') }}</a>
+<div class="page-head">
+  <div>
+    <span class="page-icon" style="--tile-h: 70">{{ icon('hourglass', 24) }}</span>
+    <h1>{{ t('collect.review.title') }} <span class="badge badge-brand review-count" id="review-count">{{ subs|length }}</span></h1>
+    <p>{{ t('collect.review.subtitle') }}</p>
+  </div>
+</div>
+
+<div class="review-list" id="review-list">
+  {% for sub in subs %}
+  {% set tp = third_parties[sub.third_party_id] %}
+  {% set doc_type = doc_types[sub.document_type_id] %}
+  <article class="review-card" id="sub-{{ sub.id }}" style="--i: {{ loop.index0 }}" x-data="{ rejecting: false }">
+    <div class="review-preview">
+      {% if sub.file.content_type.startswith('image/') %}
+      <img src="/app/collect/files/{{ sub.id }}" alt="{{ sub.file.name }}" loading="lazy">
+      {% elif sub.file.data is none %}
+      <iframe class="is-thumb" src="/app/collect/files/{{ sub.id }}?view=page" title="{{ sub.file.name }}" loading="lazy" tabindex="-1"></iframe>
+      {% else %}
+      <iframe src="/app/collect/files/{{ sub.id }}#toolbar=0&view=FitH" title="{{ sub.file.name }}" loading="lazy"></iframe>
+      {% endif %}
+      <button type="button" class="btn btn-sm review-zoom" @click="$dispatch('preview-file', {{ preview_detail(sub) }})">{{ icon('eye', 14) }} {{ t('collect.zoom') }}</button>
+    </div>
+    <div class="review-info">
+      <p class="kicker">{{ doc_type.name|loc }}</p>
+      <h2><a href="/app/collect/third-parties/{{ tp.id }}">{{ tp.name }}</a></h2>
+      <dl class="key-value">
+        <dt>{{ t('collect.submitted_on') }}</dt><dd>{{ sub.submitted_on|fmt_date('long') }}</dd>
+        <dt>{{ t('collect.expires_on') }}</dt><dd>{{ sub.expires_on|fmt_date('long') if sub.expires_on else t('collect.validity_permanent') }}</dd>
+        <dt>{{ t('collect.file') }}</dt><dd class="truncate">{{ sub.file.name }}</dd>
+        <dt>{{ t('collect.siret') }}</dt><dd class="tabular">{{ tp.siret }}</dd>
+      </dl>
+      <p class="review-hint">{{ icon('sparkles', 14) }} {{ t('collect.review.check_hint') }}</p>
+      <form class="row-tight" hx-post="/app/collect/submissions/{{ sub.id }}/review" hx-target="#sub-{{ sub.id }}" hx-swap="outerHTML swap:250ms" x-show="!rejecting">
+        <button type="submit" name="decision" value="accepted" class="btn btn-success btn-lg">{{ icon('check', 16) }} {{ t('collect.accept') }}</button>
+        <button type="button" class="btn btn-danger btn-lg" @click="rejecting = true; $nextTick(() => $refs.reason.focus())">{{ icon('x', 16) }} {{ t('collect.reject') }}</button>
+      </form>
+      <form class="reject-form" hx-post="/app/collect/submissions/{{ sub.id }}/review" hx-target="#sub-{{ sub.id }}" hx-swap="outerHTML swap:250ms" x-show="rejecting" x-cloak>
+        <input type="hidden" name="decision" value="rejected">
+        <label class="field"><span class="field-label">{{ t('collect.reject_reason') }}</span>
+          <textarea name="reason" x-ref="reason" required rows="2" placeholder="{{ t('collect.reject_placeholder') }}"></textarea>
+        </label>
+        <div class="row-tight">
+          <button type="submit" class="btn btn-danger">{{ t('collect.reject_confirm') }}</button>
+          <button type="button" class="btn btn-ghost" @click="rejecting = false">{{ t('common.cancel') }}</button>
+        </div>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+  <div class="panel review-done" id="review-done" {% if subs %}hidden{% endif %}>
+    {{ empty_state(t('collect.review.done_title'), t('collect.review.done_text'), art='check') }}
+  </div>
+</div>
+{{ file_preview() }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "public/_layout.html" %}
+{% block title %}{{ identity.logo_text }} · {{ t('public.title') }}{% endblock %}
+{% block main %}
+<section class="p-hero" data-tour-step="1" data-tour-text="{{ t('tour.public.hero') }}">
+  <p class="p-kicker">{{ icon('building', 15) }} {{ t('public.kicker', company=tp.name) }}</p>
+  <h1>{{ t('public.hello', name=tp.contact.name.split(' ')[0]) }}</h1>
+  <p class="p-lead">{{ t('public.lead', company=identity.logo_text) }}</p>
+  {% include "public/_summary.html" %}
+</section>
+
+<section class="p-docs" aria-label="{{ t('public.docs') }}" data-tour-step="2" data-tour-text="{{ t('tour.public.docs') }}">
+  {% for doc in docs %}{% include "public/_doc.html" %}{% endfor %}
+</section>
+
+<p class="p-help">{{ icon('message', 16) }} <span>{{ t('public.help', email=config.SENDER_EMAIL) }}</span></p>
+{% endblock %}

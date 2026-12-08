@@ -1,15 +1,16 @@
 {# Modale unique de l'application (Alpine).
-   Ouverture : $dispatch('open-modal', {value: 'nom'}) — fermeture : Échap, clic extérieur,
+   Ouverture : $dispatch('open-modal', {value: 'nom'}) ou lien #open=nom — fermeture : Échap, clic extérieur,
    ou événement close-modal (aussi déclenchable par le serveur via HX-Trigger). #}
 {% macro modal(name, title, open=false, size="") %}
 <div class="modal" x-data="{ open: {{ 'true' if open else 'false' }} }" x-show="open" x-cloak
      x-transition.opacity.duration.200ms
-     @open-modal.window="if ($event.detail.value === '{{ name }}') open = true"
+     @open-modal.window="if ($event.detail.value === '{{ name }}') { open = true; $dispatch('modal-opened', {value: '{{ name }}'}) }"
      @close-modal.window="if ($event.detail.value === '{{ name }}') open = false"
      @keydown.escape.window="open = false"
+     x-effect="document.documentElement.classList.toggle('modal-open', open); if (open) $nextTick(() => ($el.querySelector('[autofocus]') || $el.querySelector('.modal-body a, .modal-body button, .modal-body input, .modal-body select, .modal-body textarea, .modal-header button'))?.focus())"
      role="dialog" aria-modal="true" aria-label="{{ title }}" data-modal="{{ name }}">
   <div class="modal-backdrop" @click="open = false"></div>
-  <div class="modal-panel {{ size }}">
+  <div class="modal-panel {{ size }}" x-show="open" x-transition:enter.duration.300ms>
     <header class="modal-header">
       <h3>{{ title }}</h3>
       <button type="button" class="icon-btn" @click="open = false" aria-label="{{ t('common.close') }}">{{ icon('x', 18) }}</button>

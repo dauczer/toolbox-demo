@@ -1,76 +1,74 @@
 {% set meta = t('doc.activity.kicker') %}
 {% include "reports/documents/_header.html" %}
 
-<h1 class="doc-title">{{ t('doc.activity.title') }}</h1>
-<p class="doc-subtitle">{{ site.name|loc }} · {{ month|fmt_date('MMMM y')|capitalize }}</p>
+<h1 class="doc-title">{{ texts.title }}</h1>
+<p class="doc-subtitle">{{ agency.name|loc }} · {{ month|fmt_date('MMMM y')|capitalize }}</p>
+{% if texts.intro %}<p class="doc-intro">{{ texts.intro }}</p>{% endif %}
 
 {% macro trend(value) %}
 {% if value is none %}<span class="trend">—</span>
 {% else %}<span class="trend {{ 'up' if value >= 0 else 'down' }}">{{ '+' if value >= 0 else '−' }}{{ value|abs|fmt_number(1) }} %</span>{% endif %}
 {% endmacro %}
+{% macro value(row, column) %}
+{%- if column == 'revenue' %}{{ row.revenue|fmt_money }}{% elif column == 'hours' %}{{ row.hours|fmt_number }}{% else %}{{ row[column] }}{% endif -%}
+{% endmacro %}
 
+{% for section in sections %}
+{% if section == 'kpis' %}
 <table class="kpis">
   <tr>
+    {% for column in ('revenue', 'active_sites', 'hours', 'headcount') %}
     <td>
-      <div class="kpi-label">{{ t('doc.activity.revenue') }}</div>
-      <div class="kpi-value">{{ current.revenue|fmt_money }}</div>
-      <div class="kpi-trend">{{ trend(evolution.revenue) }} {{ t('doc.activity.vs_previous') }}</div>
-    </td>
-    <td>
-      <div class="kpi-label">{{ t('doc.activity.orders') }}</div>
-      <div class="kpi-value">{{ current.orders|fmt_number }}</div>
-      <div class="kpi-trend">{{ trend(evolution.orders) }} {{ t('doc.activity.vs_previous') }}</div>
-    </td>
-    <td>
-      <div class="kpi-label">{{ t('doc.activity.basket') }}</div>
-      <div class="kpi-value">{{ current.basket|fmt_money(2) }}</div>
-      <div class="kpi-trend">{{ trend(evolution.basket) }} {{ t('doc.activity.vs_previous') }}</div>
-    </td>
-    <td>
-      <div class="kpi-label">{{ t('doc.activity.headcount') }}</div>
-      <div class="kpi-value">{{ current.headcount }}</div>
-      <div class="kpi-trend">{{ t('doc.activity.people') }}</div>
-    </td>
-  </tr>
-</table>
-
-<h2 class="doc-h2">{{ t('doc.activity.chart_title', n=history|length) }}</h2>
-<table class="chart">
-  <tr class="chart-bars">
-    {% for row in history %}
-    <td>
-      <div class="chart-value">{{ (row.revenue / 1000)|fmt_number }} k€</div>
-      <div class="bar {{ 'selected' if row.selected }}" style="height: {{ row.bar }}px"></div>
+      <div class="kpi-label">{{ t('doc.activity.' ~ column) }}</div>
+      <div class="kpi-value">{{ value(current, column) }}</div>
+      <div class="kpi-trend">{{ trend(evolution[column]) }} {{ t('doc.activity.vs_previous') }}</div>
     </td>
     {% endfor %}
   </tr>
-  <tr class="chart-labels">
-    {% for row in history %}<td class="{{ 'selected' if row.selected }}">{{ row.month|fmt_date('MMM yy') }}</td>{% endfor %}
-  </tr>
 </table>
-
-<h2 class="doc-h2">{{ t('doc.activity.table_title') }}</h2>
-<table class="data">
-  <thead>
-    <tr>
-      <th>{{ t('doc.activity.month') }}</th>
-      <th class="num">{{ t('doc.activity.revenue') }}</th>
-      <th class="num">{{ t('doc.activity.orders') }}</th>
-      <th class="num">{{ t('doc.activity.basket') }}</th>
-      <th class="num">{{ t('doc.activity.headcount') }}</th>
+{% elif section == 'chart' %}
+<div class="doc-section">
+  <h2 class="doc-h2">{{ t('doc.activity.chart_title', n=history|length) }}</h2>
+  <table class="chart">
+    <tr class="chart-bars">
+      {% for row in history %}
+      <td>
+        <div class="chart-value">{{ (row.revenue / 1000)|fmt_number }} k€</div>
+        <div class="bar {{ 'selected' if row.selected }}" style="height: {{ row.bar }}px"></div>
+      </td>
+      {% endfor %}
     </tr>
-  </thead>
-  <tbody>
-    {% for row in history|reverse %}
-    <tr class="{{ 'selected' if row.selected }}">
-      <td>{{ row.month|fmt_date('MMMM y')|capitalize }}</td>
-      <td class="num">{{ row.revenue|fmt_money }}</td>
-      <td class="num">{{ row.orders|fmt_number }}</td>
-      <td class="num">{{ row.basket|fmt_money(2) }}</td>
-      <td class="num">{{ row.headcount }}</td>
+    <tr class="chart-labels">
+      {% for row in history %}<td class="{{ 'selected' if row.selected }}">{{ row.month|fmt_date('MMM yy') }}</td>{% endfor %}
     </tr>
-    {% endfor %}
-  </tbody>
-</table>
+  </table>
+</div>
+{% elif section == 'table' and columns %}
+<div class="doc-section is-table">
+  <h2 class="doc-h2">{{ t('doc.activity.table_title') }}</h2>
+  <table class="data">
+    <thead>
+      <tr>
+        <th>{{ t('doc.activity.month') }}</th>
+        {% for column in columns %}<th class="num">{{ t('doc.activity.' ~ column) }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in history|reverse %}
+      <tr class="{{ 'selected' if row.selected }}">
+        <td class="month">{{ row.month|fmt_date('MMMM y')|capitalize }}</td>
+        {% for column in columns %}<td class="num">{{ value(row, column) }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif section == 'comment' and texts.comment %}
+<div class="doc-section doc-comment">
+  <h2 class="doc-h2">{{ t('doc.comment') }}</h2>
+  <p>{{ texts.comment }}</p>
+</div>
+{% endif %}
+{% endfor %}
 
 <p class="doc-note">{{ t('doc.activity.note') }}</p>

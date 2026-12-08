@@ -9,11 +9,14 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app import config, i18n
 from app.core.auth import LoginRequired
+from app.core.store import store
 from app.landing.routes import router as landing_router
 from app.portal.routes import router as portal_router
+from app.public.routes import router as public_router
 from app.templating import is_htmx, render
 from app.tools.registry import ACTIVE_TOOLS
 
+store.reset()  # charge les données de démo en mémoire
 app = FastAPI(title=config.PRODUCT_NAME, docs_url=None, redoc_url=None)
 
 
@@ -34,6 +37,7 @@ app.mount("/static", StaticFiles(directory=config.APP_DIR / "static"), name="sta
 
 app.include_router(landing_router)
 app.include_router(portal_router, prefix="/app")
+app.include_router(public_router)  # sans connexion : portail de dépôt du tiers
 for tool in ACTIVE_TOOLS:  # un outil = un dossier + une entrée dans le registre
     app.include_router(import_module(f"app.tools.{tool.id}.routes").router, prefix=tool.url)
 

@@ -1,0 +1,88 @@
+{% extends "app_base.html" %}
+{% from "components/source_badge.html" import source_badge %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "collect/_macros.html" import doc_chip, status_pill, ai_badge %}
+{% block page_title %}{{ t('tools.collect.name') }}{% endblock %}
+{% block content %}
+<a class="back-link" href="/app">{{ icon('arrow-left', 14) }} {{ t('common.back_to_portal') }}</a>
+<div class="page-head">
+  <div>
+    <span class="page-icon" style="--tile-h: 168">{{ icon('inbox', 24) }}</span>
+    <h1>{{ t('tools.collect.name') }}</h1>
+    <p>{{ t('collect.subtitle') }}</p>
+  </div>
+  <div class="page-head-actions">
+    {{ ai_badge() }}
+    <span data-tour-step="5" data-tour-text="{{ t('tour.collect.source') }}">{{ source_badge('collect') }}</span>
+    <a class="btn" href="/app/collect/emails">{{ icon('send', 15) }} {{ t('outbox.title') }}{% if outbox_unread %} <span class="badge">{{ outbox_unread }}</span>{% endif %}</a>
+    {% if is_manager %}<a class="btn" href="/app/collect/settings">{{ icon('settings', 15) }} {{ t('collect.settings.title') }}</a>{% endif %}
+    {% if is_reviewer %}
+    <a class="btn btn-primary" href="/app/collect/review">{{ icon('hourglass', 15) }} {{ t('collect.review.title') }}{% if pending %} <span class="badge badge-light">{{ pending }}</span>{% endif %}</a>
+    {% endif %}
+  </div>
+</div>
+
+{% set meta = [] %}
+{% for row in rows %}{% set _ = meta.append({'s': row.status, 'p': row.tp.profile_id, 'k': (row.tp.name ~ ' ' ~ row.tp.contact.name ~ ' ' ~ row.tp.city)|lower}) %}{% endfor %}
+<div x-data='{ q: "", status: "all", profile: "all", rows: {{ meta|tojson }},
+               match(r) { return (this.status === "all" || this.status === r.s) && (this.profile === "all" || this.profile === r.p) && (!this.q || r.k.includes(this.q.toLowerCase())) } }'>
+  <div class="counters" data-tour-step="1" data-tour-text="{{ t('tour.collect.counters') }}">
+    {% for color, icon_name in (('green', 'check-circle'), ('orange', 'hourglass'), ('red', 'alert')) %}
+    <button type="button" class="counter counter-{{ color }}" :class="status === '{{ color }}' && 'is-active'"
+            @click="status = (status === '{{ color }}' ? 'all' : '{{ color }}')" style="--i: {{ loop.index0 }}">
+      <span class="counter-icon">{{ icon(icon_name, 20) }}</span>
+      <span class="counter-value" x-data="countUp({{ counts[color] }})" x-text="value">{{ counts[color] }}</span>
+      <span class="counter-label">{{ t('collect.counter.' ~ color, n=counts[color]) }}</span>
+      <span class="counter-bar"><span style="--w: {{ (counts[color] / (rows|length or 1) * 100)|round|int }}%"></span></span>
+    </button>
+    {% endfor %}
+  </div>
+
+  <section class="panel panel-flush tp-panel">
+    <div class="panel-head tp-toolbar">
+      <label class="input-icon tp-search">
+        {{ icon('search', 16) }}
+        <input type="search" x-model="q" placeholder="{{ t('collect.search') }}" aria-label="{{ t('collect.search') }}">
+      </label>
+      <div class="tabs tabs-sm" role="tablist" aria-label="{{ t('collect.filter.status') }}">
+        {% for value in ('all', 'red', 'orange', 'green') %}
+        <button type="button" role="tab" :aria-selected="status === '{{ value }}'" @click="status = '{{ value }}'">
+          {% if value != 'all' %}<span class="dot dot-{{ value }}"></span>{% endif %}{{ t('collect.filter.' ~ value) }}
+        </button>
+        {% endfor %}
+      </div>
+      <select x-model="profile" class="tp-profile" aria-label="{{ t('collect.filter.profile') }}">
+        <option value="all">{{ t('collect.filter.all_profiles') }}</option>
+        {% for profile in store_profiles %}<option value="{{ profile.id }}">{{ profile.name|loc }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <ul class="tp-list" data-tour-step="2" data-tour-text="{{ t('tour.collect.list') }}">
+      {% for row in rows %}
+      {% set tp = row.tp %}
+      <li x-show="match(rows[{{ loop.index0 }}])">
+        <a class="tp-row status-{{ row.status }}" href="/app/collect/third-parties/{{ tp.id }}" style="--i: {{ loop.index0 }}">
+          <span class="tp-avatar" style="--av-h: {{ tp.id|hue }}">{{ tp.name[:1] }}{{ (tp.name.split(' ')[1] if ' ' in tp.name else tp.name[1:2])[:1]|upper }}</span>
+          <span class="tp-id">
+            <strong>{{ tp.name }}</strong>
+            <small>{{ row.profile.name|loc }} · {{ tp.city }}</small>
+          </span>
+          <span class="tp-docs">{% for doc in row.docs.values() %}{{ doc_chip(doc) }}{% endfor %}</span>
+          <span class="tp-status">{{ status_pill(row.status) }}</span>
+          <span class="tp-chevron">{{ icon('chevron-right', 16) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="tp-empty" x-show="!rows.some(r => match(r))" x-cloak>
+      {{ empty_state(t('collect.empty.title'), t('collect.empty.text')) }}
+    </div>
+  </section>
+
+  <p class="legend">
+    {% for state in ('valid', 'expiring', 'pending', 'missing', 'expired', 'rejected') %}
+    <span><span class="doc-chip doc-{{ state }}">&nbsp;</span> {{ t('collect.state.' ~ state) }}</span>
+    {% endfor %}
+  </p>
+</div>
+{% endblock %}

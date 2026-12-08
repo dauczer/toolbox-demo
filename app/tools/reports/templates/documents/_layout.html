@@ -1,13 +1,21 @@
-{# Enveloppe PDF (WeasyPrint). Le corps est le même gabarit que l'aperçu dans la page. #}
+{# Enveloppe PDF (WeasyPrint). Le corps est le même gabarit que l'aperçu dans la page ;
+   les polices viennent des fichiers locaux (aucun appel extérieur). #}
 <!doctype html>
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
-  <title>{{ template.name|loc }}</title>
-  <style>body { margin: 0; } {% include "reports/documents/document.css" %}</style>
+  <title>{{ texts.title }}</title>
+  <style>
+    @font-face { font-family: "Inter"; src: url("{{ fonts_dir }}/inter-latin-wght-normal.woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Instrument Serif"; src: url("{{ fonts_dir }}/instrument-serif-latin-400-normal.woff2"); }
+    @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("{{ fonts_dir }}/instrument-serif-latin-400-italic.woff2"); }
+    @font-face { font-family: "Space Grotesk"; src: url("{{ fonts_dir }}/space-grotesk-latin-wght-normal.woff2"); font-weight: 300 700; }
+    body { margin: 0; }
+    {% include "reports/documents/document.css" %}
+  </style>
 </head>
 <body>
-  <div class="doc">
+  <div class="doc" style="{{ doc_style }}">
     {% include "reports/documents/_footer.html" %}
     {% include body_template %}
   </div>

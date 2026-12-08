@@ -15,10 +15,10 @@
       <p>{{ t('source.' ~ screen_id ~ '.prod') }}</p>
       <div class="connectors">
         {% for connector in source_screens[screen_id] %}
-        <div class="connector" style="--i: {{ loop.index0 }}">
-          <span class="connector-icon">{{ icon(connector.icon, 20) }}</span>
+        <div class="connector {{ 'connector-option' if connector.option }}" style="--i: {{ loop.index0 }}">
+          <span class="icon-tile">{{ icon(connector.icon, 18) }}</span>
           <div>
-            <strong>{{ t('source.connector.' ~ connector.id ~ '.name') }}</strong>
+            <strong>{{ t('source.connector.' ~ connector.id ~ '.name') }}{% if connector.option %} <span class="chip chip-soon">{{ t('source.option') }}</span>{% endif %}</strong>
             <small>{{ t('source.connector.' ~ connector.id ~ '.desc') }}</small>
           </div>
         </div>
@@ -26,10 +26,11 @@
       </div>
     </section>
     <section class="source-fixed">
-      <span class="source-fixed-icon">{{ icon('lock', 18) }}</span>
+      <span class="icon-tile">{{ icon('lock', 18) }}</span>
       <div>
         <h4>{{ t('source.unchanged') }}</h4>
         <p>{{ t('source.unchanged_text', product=config.PRODUCT_NAME) }}</p>
+        <p class="source-yours">{{ t('source.at_yours') }}</p>
       </div>
     </section>
   {% endcall %}

@@ -1,0 +1,12 @@
+{
+  "invitation": true,
+  "missing_after_days": [
+    7,
+    14
+  ],
+  "expiry_before_days": [
+    30,
+    7
+  ],
+  "alert_on_expiry": true
+}

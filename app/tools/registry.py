@@ -5,6 +5,8 @@ sous /app/x), app/tools/x/templates/ (chargés sous le préfixe « x/ ») et ses
 textes dans l'i18n (tools.x.name, tools.x.desc, roles.x.<role>).
 """
 from dataclasses import dataclass
+from datetime import date
+from importlib import import_module
 
 
 @dataclass(frozen=True)
@@ -13,6 +15,15 @@ class Tool:
     icon: str
     roles: tuple[str, ...] = ()  # du plus faible au plus fort
     active: bool = True  # False = tuile « Bientôt »
+    # Tâche quotidienne facultative, « module:fonction » appelée avec (store, jour) et qui renvoie
+    # la liste de ce qu'elle a fait. En production : un cron. En démo : le bouton « Avancer de 30 jours ».
+    daily_job: str | None = None
+    # Chargement des données de l'outil dans l'état en mémoire, « module:fonction » appelée avec
+    # (store, date de référence) au démarrage et à chaque « Réinitialiser la démo ».
+    on_reset: str | None = None
+    # Pastille sur la tuile du portail, « module:fonction » appelée avec (store, user, access) et qui renvoie
+    # {n, label} (clé i18n avec {n}) ou None.
+    badge: str | None = None
 
     @property
     def url(self) -> str:
@@ -20,10 +31,23 @@ class Tool:
 
 
 TOOLS: tuple[Tool, ...] = (
-    Tool("reports", icon="file-text", roles=("viewer", "editor")),
-    Tool("rooms", icon="calendar", roles=("user", "manager")),
+    Tool(
+        "collect",
+        icon="inbox",
+        roles=("viewer", "reviewer", "manager"),
+        daily_job="app.tools.collect.service:run_reminders",
+        on_reset="app.tools.collect.service:load",
+        badge="app.tools.collect.service:tile_badge",
+    ),
+    Tool(
+        "reports",
+        icon="file-text",
+        roles=("viewer", "editor"),
+        on_reset="app.tools.reports.service:load",
+    ),
+    Tool("deadlines", icon="clock", active=False),
+    Tool("excel_merge", icon="table", active=False),
     Tool("directory", icon="users", active=False),
-    Tool("leave", icon="sun", active=False),
 )
 
 ACTIVE_TOOLS = tuple(tool for tool in TOOLS if tool.active)
@@ -32,3 +56,36 @@ SOON_TOOLS = tuple(tool for tool in TOOLS if not tool.active)
 
 def get_tool(tool_id: str) -> Tool:
     return next(tool for tool in TOOLS if tool.id == tool_id)
+
+
+def _resolve(path: str):
+    module, function = path.split(":")
+    return getattr(import_module(module), function)
+
+
+def run_reset_hooks(store, today: date) -> None:
+    """Chaque outil actif charge ses données (appelé par Store.reset)."""
+    for tool in ACTIVE_TOOLS:
+        if tool.on_reset:
+            _resolve(tool.on_reset)(store, today)
+
+
+def run_daily_jobs(store, days: list[date]) -> list:
+    """Joue les tâches quotidiennes des outils actifs, jour après jour. Renvoie tout ce qui a été fait."""
+    done = []
+    jobs = [_resolve(tool.daily_job) for tool in ACTIVE_TOOLS if tool.daily_job]
+    for day in days:
+        for job in jobs:
+            done.extend(job(store, day))
+    return done
+
+
+def tile_badges(store, user: dict, accesses: dict) -> dict[str, dict]:
+    """Pastilles des tuiles du portail (ex. « 2 à valider »), pour les outils auxquels l'utilisateur a accès."""
+    badges = {}
+    for tool in ACTIVE_TOOLS:
+        if tool.badge and tool.id in accesses:
+            badge = _resolve(tool.badge)(store, user, accesses[tool.id])
+            if badge:
+                badges[tool.id] = badge
+    return badges

@@ -1,0 +1,7 @@
+{% for error in errors %}<div class="callout callout-danger">{{ icon('alert', 16) }} <span>{{ error }}</span></div>{% endfor %}
+<div class="paper preview-paper">
+  <div class="doc" style="{{ doc_style }}">
+    {% include body_template %}
+    {% include "reports/documents/_footer.html" %}
+  </div>
+</div>

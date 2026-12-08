@@ -1,0 +1,11 @@
+{# E-mail générique : un titre, des paragraphes (clés i18n + paramètres), un bouton facultatif. #}
+{% extends "emails/_layout.html" %}
+{% block content %}
+<p style="margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-0.3px;">{{ t(heading, **(heading_params or {})) }}</p>
+{% for key, params in lines or [] %}
+<p style="margin:12px 0 0;">{{ t(key, **params) }}</p>
+{% endfor %}
+{% if cta_url %}
+<p style="margin:22px 0 6px;"><a href="{{ cta_url }}" style="display:inline-block;background:{{ identity.color }};color:#ffffff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:8px;">{{ t(cta_label) }}</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Avancement global ; renvoyé aussi « hors bande » après un dépôt. #}
+<div class="p-summary {{ 'is-complete' if summary.todo == 0 }}" id="p-summary" {% if oob %}hx-swap-oob="true"{% endif %}>
+  <div class="p-ring" style="--p: {{ summary.percent }}" role="img" aria-label="{{ t('public.summary.done', done=summary.done, total=summary.total) }}">
+    {% if summary.todo == 0 %}{{ icon('check', 22) }}{% else %}<span>{{ summary.done }}<small>/{{ summary.total }}</small></span>{% endif %}
+  </div>
+  <div class="p-summary-text">
+    {% if summary.todo == 0 %}
+    <strong>{{ t('public.summary.complete') }}</strong>
+    <span>{{ t('public.summary.complete_text', company=identity.logo_text) }}</span>
+    {% else %}
+    <strong>{{ t('public.summary.todo', n=summary.todo) }}</strong>
+    <span>{{ t('public.summary.done', done=summary.done, total=summary.total) }}</span>
+    {% endif %}
+  </div>
+</div>

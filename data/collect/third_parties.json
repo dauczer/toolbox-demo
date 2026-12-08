@@ -1,0 +1,158 @@
+[
+  {
+    "id": "bati-sud",
+    "name": "Bati-Sud",
+    "siret": "33082462819482",
+    "profile_id": "structural",
+    "contact": {
+      "name": "Marc Delorme",
+      "email": "marc.delorme@bati-sud.example"
+    },
+    "city": "Vénissieux",
+    "invited_days_ago": 20,
+    "active": true
+  },
+  {
+    "id": "durand",
+    "name": "Maçonnerie Durand & Fils",
+    "siret": "99075116372651",
+    "profile_id": "structural",
+    "contact": {
+      "name": "Sylvie Durand",
+      "email": "contact@maconnerie-durand.example"
+    },
+    "city": "Villeurbanne",
+    "invited_days_ago": 640,
+    "active": true
+  },
+  {
+    "id": "elec-alpes",
+    "name": "Élec'Alpes",
+    "siret": "78909310025167",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Julien Roche",
+      "email": "j.roche@elec-alpes.example"
+    },
+    "city": "Grenoble",
+    "invited_days_ago": 410,
+    "active": true
+  },
+  {
+    "id": "chabert",
+    "name": "Plomberie Chabert",
+    "siret": "51925449920707",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Patrick Chabert",
+      "email": "patrick@plomberie-chabert.example"
+    },
+    "city": "Bron",
+    "invited_days_ago": 900,
+    "active": true
+  },
+  {
+    "id": "charpentes-vercors",
+    "name": "Charpentes du Vercors",
+    "siret": "44529841537760",
+    "profile_id": "structural",
+    "contact": {
+      "name": "Anne Vial",
+      "email": "anne.vial@charpentes-vercors.example"
+    },
+    "city": "Villard-de-Lans",
+    "invited_days_ago": 520,
+    "active": true
+  },
+  {
+    "id": "rhone-interim",
+    "name": "Rhône Intérim Services",
+    "siret": "79701687731322",
+    "profile_id": "temp_agency",
+    "contact": {
+      "name": "Kevin Morel",
+      "email": "agence@rhone-interim.example"
+    },
+    "city": "Lyon",
+    "invited_days_ago": 300,
+    "active": true
+  },
+  {
+    "id": "tp-savoie",
+    "name": "TP Savoie Terrassement",
+    "siret": "76183654610735",
+    "profile_id": "structural",
+    "contact": {
+      "name": "Bruno Collet",
+      "email": "b.collet@tp-savoie.example"
+    },
+    "city": "Chambéry",
+    "invited_days_ago": 700,
+    "active": true
+  },
+  {
+    "id": "menuiserie-bellecour",
+    "name": "Menuiserie Bellecour",
+    "siret": "54319554590454",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Léa Fournier",
+      "email": "lea@menuiserie-bellecour.example"
+    },
+    "city": "Lyon",
+    "invited_days_ago": 230,
+    "active": true
+  },
+  {
+    "id": "peinture-lumiere",
+    "name": "Peinture Lumière",
+    "siret": "98355032624562",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Samir Haddad",
+      "email": "samir@peinture-lumiere.example"
+    },
+    "city": "Annecy",
+    "invited_days_ago": 360,
+    "active": true
+  },
+  {
+    "id": "isolation-dauphine",
+    "name": "Isolation Dauphiné",
+    "siret": "49325738344922",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Claire Bonnet",
+      "email": "c.bonnet@isolation-dauphine.example"
+    },
+    "city": "Voiron",
+    "invited_days_ago": 280,
+    "active": true
+  },
+  {
+    "id": "beton-express",
+    "name": "Béton Express Rhône-Alpes",
+    "siret": "34677096825067",
+    "profile_id": "supplier",
+    "contact": {
+      "name": "Service clients",
+      "email": "commandes@beton-express.example"
+    },
+    "city": "Saint-Priest",
+    "invited_days_ago": 1100,
+    "active": true
+  },
+  {
+    "id": "carrelages-martin",
+    "name": "Carrelages Martin",
+    "siret": "90397993446179",
+    "profile_id": "finishing",
+    "contact": {
+      "name": "Hugo Martin",
+      "email": "hugo@carrelages-martin.example"
+    },
+    "city": "Annecy",
+    "invited_days_ago": 9,
+    "active": true
+  }
+]

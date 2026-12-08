@@ -1,0 +1,12 @@
+{# Avant tout dépôt : ce que fait ce gabarit, et l'invitation à essayer #}
+<div class="file-intro panel">
+  <span class="icon-tile icon-tile-lg">{{ icon('table', 24) }}</span>
+  <h2>{{ t('reports.file.intro_title') }}</h2>
+  <p>{{ t('reports.file.intro_text') }}</p>
+  <div class="file-intro-steps">
+    <span><b>1</b> {{ t('reports.file.step1') }}</span>
+    <span><b>2</b> {{ t('reports.file.step2') }}</span>
+    <span><b>3</b> {{ t('reports.file.step3') }}</span>
+  </div>
+  <button type="button" class="btn btn-primary" hx-get="/app/reports/site_summary/preview?upload=sample" hx-target="#preview">{{ icon('play', 16) }} {{ t('reports.file.try') }}</button>
+</div>

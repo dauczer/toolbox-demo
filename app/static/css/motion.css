@@ -1,0 +1,117 @@
+/* Mouvement : keyframes, apparitions, View Transitions. Tout se coupe avec prefers-reduced-motion. */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-lg {
+  from { opacity: 0; transform: translateY(28px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--pulse-color, var(--brand-glow)); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(4%, -3%) scale(1.06); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes flash-bg {
+  from { background-color: var(--brand-soft); }
+  to { background-color: transparent; }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+.rise { animation: rise var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.fade-in { animation: fade var(--dur-slow) var(--ease-out) backwards; }
+.pop { animation: pop 520ms var(--ease-spring) both; }
+.shake { animation: shake 420ms var(--ease-in-out); }
+.flash { animation: flash-bg 1.6s var(--ease-out); }
+
+/* Contenu de page : léger décalage en cascade */
+.stagger > * { animation: rise var(--dur-slow) var(--ease-out) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 250ms; }
+
+/* Apparition au défilement : animation-timeline quand le navigateur sait faire,
+   sinon IntersectionObserver ajoute .is-visible (static/js/reveal.js). */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@supports (animation-timeline: view()) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: rise-lg linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+/* Remplacements HTMX : léger fondu du contenu qui arrive */
+.htmx-added { animation: fade var(--dur) var(--ease-out); }
+.htmx-indicator { opacity: 0; transition: opacity var(--dur); }
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator { opacity: 1; }
+
+/* View Transitions : changements de page et remplacements HTMX */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 160ms var(--ease-out) both vt-out; }
+::view-transition-new(root) { animation: 260ms var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+.app-header,
+.landing-nav { view-transition-name: header; }
+::view-transition-old(header),
+::view-transition-new(header) { animation: none; }
+.preview-paper { view-transition-name: preview; }
+::view-transition-old(preview) { animation: 140ms ease both vt-fade-out; }
+::view-transition-new(preview) { animation: 220ms ease both vt-fade-in; }
+@keyframes vt-fade-out { to { opacity: 0.35; } }
+@keyframes vt-fade-in { from { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; animation: none !important; }
+  @view-transition { navigation: none; }
+}

@@ -7,38 +7,68 @@
 <div class="page-head">
   <div>
     <h1>{{ template.name|loc }}</h1>
-    <p class="muted">{{ template.description|loc }}</p>
+    <p>{{ template.description|loc }}</p>
   </div>
-  {{ source_badge('reports') }}
+  <div class="page-head-actions">
+    {{ source_badge('reports') }}
+    {% if is_editor %}<a class="btn" href="/app/reports/{{ template.id }}/customize" data-tour-step="3" data-tour-text="{{ t('tour.reports.customize') }}">{{ icon('palette', 16) }} {{ t('reports.customize.button') }}</a>{% endif %}
+  </div>
 </div>
 
 <div class="report-layout">
-  <aside class="panel report-params">
+  <aside class="panel report-params" data-tour-step="1" data-tour-text="{{ t('tour.reports.params') }}">
     <h2 class="panel-title">{{ t('reports.params') }}</h2>
-    {% set has_choices = (sites if 'site' in template.params else employees) %}
+
+    {% if 'file' in template.params %}
+    {# Synthèse de chantiers : on part d'un export Excel ou CSV #}
+    <form class="stack" hx-post="/app/reports/{{ template.id }}/upload" hx-encoding="multipart/form-data" hx-target="#preview"
+          hx-indicator="#preview" x-data="{ name: '' }" @change="name = $event.target.files?.[0]?.name || ''; $nextTick(() => htmx.trigger($el, 'submit'))">
+      <label class="dropzone dropzone-compact" :class="{ 'has-file': name }">
+        <input type="file" name="file" accept=".xlsx,.csv">
+        <span class="icon-tile">{{ icon('table', 20) }}</span>
+        <span x-show="!name"><strong>{{ t('reports.file.drop') }}</strong></span>
+        <span x-show="name" x-cloak><strong x-text="name"></strong></span>
+        <small>{{ t('reports.file.formats', max=max_mb) }}</small>
+      </label>
+    </form>
+    <div class="sample-files">
+      <span class="muted small">{{ t('reports.file.sample') }}</span>
+      <div class="row-tight">
+        <a class="btn btn-sm" href="/app/reports/{{ template.id }}/sample.xlsx" download>{{ icon('download', 14) }} Excel</a>
+        <a class="btn btn-sm" href="/app/reports/{{ template.id }}/sample.csv" download>{{ icon('download', 14) }} CSV</a>
+        <button type="button" class="btn btn-sm btn-soft" hx-get="/app/reports/{{ template.id }}/preview?upload=sample" hx-target="#preview">{{ icon('play', 14) }} {{ t('reports.file.try') }}</button>
+      </div>
+    </div>
+    <details class="columns-doc">
+      <summary>{{ icon('list-check', 15) }} {{ t('reports.file.columns') }}</summary>
+      {% include "reports/_columns.html" %}
+    </details>
+
+    {% else %}
+    {% set has_choices = (agencies if 'agency' in template.params else employees) %}
     {% if not has_choices %}
-    <p class="muted">{{ t('reports.no_site') }}</p>
+    <p class="muted">{{ t('reports.no_agency') }}</p>
     {% else %}
     <form class="stack" hx-get="/app/reports/{{ template.id }}/preview" hx-target="#preview" hx-trigger="load, change" hx-indicator="#preview">
-      {% if 'site' in template.params %}
-      <label>{{ t('reports.site') }}
-        <select name="site">
-          {% for site in sites %}<option value="{{ site.id }}">{{ site.name|loc }}</option>{% endfor %}
+      {% if 'agency' in template.params %}
+      <label class="field"><span class="field-label">{{ t('reports.agency') }}</span>
+        <select name="agency">
+          {% for agency in agencies %}<option value="{{ agency.id }}">{{ agency.name|loc }}</option>{% endfor %}
         </select>
       </label>
       {% endif %}
       {% if 'month' in template.params %}
-      <label>{{ t('reports.month') }}
+      <label class="field"><span class="field-label">{{ t('reports.month') }}</span>
         <select name="month">
           {% for month in months %}<option value="{{ month.strftime('%Y-%m') }}">{{ month|fmt_date('MMMM y')|capitalize }}</option>{% endfor %}
         </select>
       </label>
       {% endif %}
       {% if 'employee' in template.params %}
-      <label>{{ t('reports.employee') }}
+      <label class="field"><span class="field-label">{{ t('reports.employee') }}</span>
         <select name="employee">
           {% for employee in employees %}
-          <option value="{{ employee.id }}" {% if employee.id == user.id %}selected{% endif %}>{{ employee.first_name }} {{ employee.last_name }}</option>
+          <option value="{{ employee.id }}" {% if employee.id == user.id %}selected {% endif %}>{{ employee.first_name }} {{ employee.last_name }}</option>
           {% endfor %}
         </select>
       </label>
@@ -46,19 +76,23 @@
     </form>
     <p class="scope-note">
       {{ icon('eye', 14) }}
-      {% if is_editor %}{{ t('reports.scope.editor') }}{% elif 'site' in template.params %}{{ t('reports.scope.viewer_sites') }}{% else %}{{ t('reports.scope.viewer_self') }}{% endif %}
+      {% if is_editor %}{{ t('reports.scope.editor') }}{% elif 'agency' in template.params %}{{ t('reports.scope.viewer_agency') }}{% else %}{{ t('reports.scope.viewer_self') }}{% endif %}
     </p>
     {% endif %}
-    {% if is_editor %}
-    <button type="button" class="secondary outline edit-template" hx-get="/app/reports/{{ template.id }}/edit" hx-target="#modal-slot">
-      {{ icon('edit', 16) }} {{ t('reports.edit_template') }}
-    </button>
     {% endif %}
   </aside>
 
-  <section id="preview" class="report-preview">
-    <div class="preview-placeholder">{{ t('reports.preview_loading') }}</div>
+  <section id="preview" class="report-preview" data-tour-step="2" data-tour-text="{{ t('tour.reports.preview') }}">
+    {% if 'file' in template.params %}
+    {% include "reports/_file_intro.html" %}
+    {% else %}
+    <div class="paper preview-paper"><div class="doc">
+      <div class="skeleton skeleton-line" style="width: 40%; height: 22px"></div>
+      <div class="skeleton skeleton-line" style="width: 70%"></div>
+      <div class="skeleton skeleton-line" style="width: 100%; height: 80px; margin-top: 24px"></div>
+      <div class="skeleton skeleton-line" style="width: 100%; height: 140px"></div>
+    </div></div>
+    {% endif %}
   </section>
 </div>
-<div id="modal-slot"></div>
 {% endblock %}

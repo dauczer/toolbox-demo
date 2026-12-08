@@ -1,0 +1,10 @@
+{% extends "public/_layout.html" %}
+{% block title %}{{ t('public.invalid.title') }}{% endblock %}
+{% block main %}
+<section class="p-invalid">
+  <span class="p-invalid-icon">{{ icon('link', 26) }}</span>
+  <h1>{{ t('public.invalid.title') }}</h1>
+  <p>{{ t('public.invalid.text') }}</p>
+  <p class="p-invalid-demo">{{ t('public.invalid.demo') }} <a href="/app/collect">{{ t('public.invalid.demo_cta') }} {{ icon('arrow-right', 14) }}</a></p>
+</section>
+{% endblock %}
