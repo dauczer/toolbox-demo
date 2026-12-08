@@ -1,18 +1,26 @@
 # SPEC — Toolbox (démo + landing)
 
-> Version 1 — 2026-11-13. Spec à donner telle quelle à Claude Code.
-> But : une démo **crédible et jetable**, qui sert aussi de **boilerplate** pour la vraie Toolbox. On ne sur-architecture pas.
+> Version 2 — 2026-12-08. Remplace la v1 du 2026-11-13 (rapports + salles, style sobre).
+> Changements : Toolbox devient une **offre pour PME** ; les outils de la démo sont **Rapports PDF personnalisables** et **Collecte de documents avec relances** (les salles sont retirées) ; la démo et la landing passent d'un style sobre à un rendu **très soigné**, avec visite guidée.
+> But inchangé : une démo **crédible et jetable**, qui sert aussi de **boilerplate** pour la vraie Toolbox. On ne sur-architecture pas.
 
 ## 1. Contexte produit
 
-**Toolbox** est une webapp **déployée chez le client** (sur son serveur, accessible seulement via son VPN, connexion par e-mail du domaine de l'entreprise). Elle donne accès, selon le rôle de chacun, à des outils internes.
+**Toolbox** est une offre pour les **PME (20 à 100 personnes, sans DSI)** : un portail d'outils internes qui **suppriment des tâches répétitives**, branché sur les données de l'entreprise. Chacun y voit, selon son rôle, les outils auxquels il a droit.
+
+L'offre a trois étages :
+1. un **socle** en abonnement : hébergement, comptes, droits, maintenance ;
+2. des **outils réutilisables** d'un client à l'autre, qu'on paramètre au lieu de les redévelopper (collecte de documents, rapports PDF, suivi des échéances…) ;
+3. du **sur-mesure** en prestation, à côté.
+
+Livraison (vraie version, pas la démo) : hébergé par Toolbox, une instance par client sur un serveur européen (mode A), ou installé chez le client avec la même image Docker (mode B). Connexion avec le compte Google ou Microsoft de l'entreprise, ou par lien envoyé par e-mail. VPN possible mais optionnel.
 
 Cette démo sert à :
-1. être montrée en entretien de découverte (Alex la pilote en live) ;
+1. être montrée en entretien de découverte (Alex la pilote en live) **ou laissée en libre accès** à un prospect, qui doit la comprendre seul grâce à la visite guidée ;
 2. être testée par Alex lui-même ;
 3. servir de base de code réutilisable plus tard.
 
-Cible : **générique** (PME / ETI, tous secteurs). Entreprise fictive : **Acme**, domaine `acme.example`.
+Entreprise fictive : **Acme Bâtiment**, PME du BTP de 80 personnes, 3 agences (Lyon, Grenoble, Annecy), domaine `acme.example`. Elle travaille avec une quarantaine de sous-traitants, ce qui rend la collecte de documents parlante.
 
 **Règle absolue** : rien d'Agicap n'est réutilisé (ni code, ni schéma, ni doc). Tout est écrit de zéro.
 
@@ -21,37 +29,47 @@ Cible : **générique** (PME / ETI, tous secteurs). Entreprise fictive : **Acme*
 ### Dans la démo
 | Élément | Statut |
 |---|---|
-| Landing page de présentation (texte, pas de capture, pas de formulaire) | fonctionnel |
-| Connexion simulée + changement de compte en un clic | fonctionnel |
-| Portail : tuiles des outils selon les droits | fonctionnel |
-| Administration des accès (superadmin) : groupes, rôles par outil, individuel | fonctionnel |
-| Outil 1 : **Générateur de rapports PDF** | fonctionnel |
-| Outil 2 : **Réservation de salles** | fonctionnel |
-| Tuile « Bientôt » : Annuaire | non cliquable (modale « bientôt ») |
-| Tuile « Bientôt » : Demandes de congés | non cliquable (modale « bientôt ») |
-| Popups « Source des données » sur chaque écran de données | fonctionnel |
-| i18n fr / en (switch + `?lang=fr|en`) | fonctionnel |
+| Landing page qui explique tout le projet (voir §12) | fonctionnel |
+| Visite guidée + panneau « Guide de la démo » (voir §13) | fonctionnel |
+| Connexion simulée + changement de compte en un clic | fonctionnel (existe) |
+| Portail : tuiles des outils selon les droits | fonctionnel (existe, à restyler) |
+| Administration des accès (superadmin) | fonctionnel (existe, à restyler) |
+| Outil 1 : **Rapports PDF**, gabarits personnalisables par formulaire, données JSON ou fichier déposé | fonctionnel |
+| Outil 2 : **Collecte de documents** auprès de tiers, avec relances | fonctionnel |
+| Portail externe du tiers : lien personnel, dépôt de fichiers sans compte | fonctionnel |
+| Boîte d'envoi simulée (les e-mails qui seraient partis) | fonctionnel |
+| Horloge de démo « Avancer de 30 jours » pour déclencher les relances | fonctionnel |
+| Tuiles « Bientôt » : Suivi des échéances, Consolidation de fichiers Excel, Annuaire | non cliquables (modale « bientôt ») |
+| Popups « Source des données » sur chaque écran de données | fonctionnel (existe, contenus à revoir) |
+| i18n fr / en (switch + `?lang=fr|en`) | fonctionnel (existe) |
+
+### Retiré par rapport à la v1
+- L'outil **Réservation de salles** (code, données, tests, textes i18n) et la tuile « Demandes de congés ». Raison : des outils spécialisés font déjà très bien ce travail, ils ne vendent pas l'offre.
 
 ### Hors scope (ne pas faire)
-- Vraie authentification (magic link, SSO, OAuth), envoi d'e-mails.
-- Base de données. Tout part de fichiers JSON.
-- Direction artistique : style **sobre**, une refonte viendra plus tard.
-- CI/CD, déploiement, multi-tenant, monitoring.
-- Capture de leads sur la landing.
+- Vraie authentification (OIDC, lien magique), **envoi réel d'e-mails** : tout passe par la boîte d'envoi simulée.
+- **Aucun appel à une IA.** La vérification automatique des documents est seulement décrite (« En production ») dans une modale.
+- Base de données : tout part de fichiers JSON, l'état modifié vit en mémoire.
+- Éditeur de gabarits HTML : la personnalisation se fait par formulaire, les gabarits sur mesure sont une prestation.
+- CI/CD, déploiement, multi-instance, monitoring, capture de leads sur la landing.
 
 ## 3. Stack
 
 | Choix | Pourquoi |
 |---|---|
-| **Python 3.12 + FastAPI** | Alex est à l'aise en Python ; le projet de référence qui sera audité est en Python ; FastAPI est simple, typé, et tient la route en prod. |
-| **Jinja2 (rendu serveur) + HTMX + Alpine.js** | Pas de build front, pas de Node. HTMX pour les interactions (réserver, changer un rôle), Alpine pour les modales et le switch de langue. |
-| **Pico CSS** (fichier unique) | Sobre par défaut, sans DA, sans build. Une petite feuille `app.css` en plus pour les modales et la grille du planning. |
-| **WeasyPrint** | HTML + CSS → PDF. On réutilise Jinja pour les gabarits de rapports. |
-| **uv** | Gestion des dépendances et du venv, rapide. |
-| **Docker + docker compose** | C'est la forme de livraison chez un client (une image, un `docker compose up`). Évite aussi d'installer les dépendances système de WeasyPrint sur le Mac. |
-| **pytest** | Tests sur les permissions, l'i18n, la génération PDF. |
+| **Python 3.12 + FastAPI** | Inchangé. |
+| **Jinja2 (rendu serveur) + HTMX + Alpine.js** | Inchangé. Pas de build front, pas de Node. |
+| **CSS maison** (remplace Pico) | Pico donne un rendu « formulaire par défaut » qui ne peut pas être « vraiment beau » sans le combattre. On écrit un petit design system en CSS natif moderne (variables, nesting, `:has()`, container queries), découpé en fichiers sans build. Pico est retiré de `vendor/`. |
+| **WeasyPrint** | Inchangé : HTML + CSS → PDF, mêmes gabarits Jinja. |
+| **openpyxl** (nouvelle dépendance) | Lire un fichier Excel déposé pour alimenter un rapport. Python pur, licence MIT. C'est le cas d'usage qu'Alex a rencontré : des rapports faits à partir d'exports Excel. Le CSV passe par le module `csv` standard. |
+| **Polices auto-hébergées** | Inter (texte) et une police de titres à caractère (ex. Instrument Serif ou Fraunces), licence OFL, fichiers `woff2` dans `app/static/vendor/fonts/`. |
+| **uv, Docker + docker compose, pytest** | Inchangé. |
 
-**Contrainte on-premise** : aucun appel à un CDN. HTMX, Alpine et Pico sont **copiés dans `app/static/vendor/`** (le serveur d'un client n'a pas forcément Internet).
+Les liens personnels des tiers sont signés avec **itsdangerous**, déjà présent (dépendance de la session Starlette).
+
+**Animations sans librairie** : transitions et `@keyframes` CSS, **View Transitions API** pour les changements de page et les remplacements HTMX (`htmx.config.globalViewTransitions = true`), animations liées au défilement via `animation-timeline: view()` avec repli `IntersectionObserver` pour les navigateurs qui ne le gèrent pas. Pas de GSAP, pas de Lottie. Si une animation demande vraiment une librairie, la proposer avant de l'ajouter.
+
+**Contrainte inchangée** : aucun appel à un CDN, tout est dans `app/static/vendor/`.
 
 Lancement attendu :
 ```bash
@@ -59,213 +77,264 @@ docker compose up          # http://localhost:8000
 # ou en local
 uv sync && uv run uvicorn app.main:app --reload
 ```
-(En local sur macOS, WeasyPrint demande `brew install pango` : le noter dans le README.)
 
 ## 4. Structure du dépôt
 
-Un seul dépôt, une seule app FastAPI. La landing est isolée dans son propre module pour pouvoir la sortir plus tard (site public séparé) sans toucher au produit.
+Seuls les changements par rapport à la v1 sont commentés.
 
 ```
-toolbox-demo/
-├── CLAUDE.md
-├── SPEC.md
-├── README.md
-├── pyproject.toml
-├── Dockerfile
-├── docker-compose.yml
-├── app/
-│   ├── main.py               # crée l'app, monte les routers, middlewares
-│   ├── config.py             # réglages (nom du produit, domaine, mode d'attribution…)
-│   ├── i18n/
-│   │   ├── __init__.py       # t(), résolution de la langue
-│   │   ├── fr.json
-│   │   └── en.json
-│   ├── core/
-│   │   ├── auth.py           # connexion simulée, utilisateur courant
-│   │   ├── permissions.py    # calcul des droits effectifs
-│   │   ├── store.py          # état en mémoire chargé depuis data/, reset
-│   │   └── datasources.py    # interface DataSource + JsonSource
-│   ├── landing/              # site de présentation  → route /
-│   │   ├── routes.py
-│   │   └── templates/
-│   ├── portal/               # connexion, tableau de bord, admin → /app
-│   │   ├── routes.py
-│   │   └── templates/
-│   ├── tools/
-│   │   ├── registry.py       # liste des outils (actifs + « bientôt »)
-│   │   ├── reports/          # générateur PDF → /app/reports
-│   │   │   ├── routes.py
-│   │   │   ├── templates/    # écrans + gabarits PDF
-│   │   │   └── service.py
-│   │   └── rooms/            # réservation de salles → /app/rooms
-│   │       ├── routes.py
-│   │       ├── templates/
-│   │       └── service.py
-│   ├── templates/            # base.html, composants communs (modale, badge source, switch langue)
-│   └── static/
-│       ├── app.css
-│       └── vendor/           # htmx, alpine, pico (fichiers figés)
-├── data/                     # JSON de démo (voir §7)
-└── tests/
+app/
+├── main.py
+├── config.py                 # + DEMO_TODAY (date de référence de l'horloge de démo)
+├── i18n/
+├── core/
+│   ├── auth.py
+│   ├── permissions.py
+│   ├── store.py              # + décalage de l'horloge de démo, reset
+│   ├── clock.py              # NOUVEAU : today() = date réelle + décalage de démo
+│   ├── outbox.py             # NOUVEAU : boîte d'envoi simulée (send() ajoute un e-mail en mémoire)
+│   └── datasources.py        # + CsvSource / ExcelSource pour les fichiers déposés
+├── landing/                  # → /   (refondue, voir §12)
+├── portal/                   # → /app (restylé) + /app/outbox
+├── public/                   # NOUVEAU : pages sans connexion → /p/<token> (portail du tiers)
+├── tools/
+│   ├── registry.py
+│   ├── reports/              # → /app/reports (étendu, voir §9)
+│   └── collect/              # NOUVEAU → /app/collect (voir §10)
+│       ├── routes.py
+│       ├── service.py        # statuts, règles de relance, validation
+│       └── templates/
+├── templates/
+│   ├── components/           # modal, source_badge, lang_switch + toast, status_pill, empty_state, tour
+│   └── ...
+└── static/
+    ├── css/                  # tokens.css, base.css, components.css, landing.css, app.css, motion.css
+    ├── js/                   # app.js, tour.js, reveal.js (petits scripts, pas de framework)
+    └── vendor/               # htmx, alpine, fonts/
 ```
 
-**Un outil = un dossier** dans `app/tools/` avec son `routes.py`, ses templates, son `service.py`, et une entrée dans `registry.py`. Ajouter un outil ne doit rien demander d'autre. C'est le cœur du boilerplate.
+`tools/rooms/` et `data/rooms/` sont supprimés.
+
+**Un outil = un dossier** dans `app/tools/` + une entrée dans `registry.py`. Le portail externe du tiers vit dans `app/public/` parce qu'il est hors connexion, mais sa logique reste dans `tools/collect/service.py`.
 
 ## 5. Authentification (simulée)
 
-- `/app/login` : un champ e-mail + bouton « Recevoir mon lien de connexion ». Si l'e-mail est un compte de démo (et finit par `@acme.example`), on connecte directement. Sinon : message « Seules les adresses @acme.example sont autorisées ».
-- Sous le formulaire : **3 comptes de démo cliquables** (connexion en un clic).
-- Badge ⓘ à côté du formulaire → modale « En production » : connexion par lien magique ou code envoyé par e-mail, restreinte au domaine de l'entreprise, ou SSO Google Workspace / Microsoft Entra ID ; l'application n'est joignable que depuis le VPN.
-- Session : cookie signé (`SessionMiddleware` de Starlette) contenant l'id utilisateur.
-- **Sélecteur « Voir en tant que »** dans l'en-tête, visible en permanence pendant la démo : change de compte sans repasser par le login. Indispensable pour montrer les rôles en live.
-- Bouton « Réinitialiser la démo » (dans le menu utilisateur) : recharge l'état depuis `data/`.
+Inchangée sur le fond (login par e-mail du domaine, 3 comptes en un clic, « Voir en tant que », « Réinitialiser la démo »). Deux mises à jour :
+
+- La modale « En production » décrit la vraie version : boutons « Se connecter avec Google » et « Se connecter avec Microsoft », réservés au domaine de l'entreprise ; lien de connexion par e-mail en secours ; VPN ou restriction d'adresses IP en option.
+- L'écran de login est restylé (voir §14) et rappelle en une phrase qu'il s'agit d'une démo.
 
 ### Comptes de démo
 | Compte | Profil | Pour montrer |
 |---|---|---|
-| `claire.martin@acme.example` | Superadmin, DSI | Tout voir, gérer les accès |
-| `karim.benali@acme.example` | Manager, groupe « Direction » + « Commercial » | Éditeur de rapports, gestionnaire des salles |
-| `julie.robert@acme.example` | Employée, groupe « Commercial » | Lecture des rapports, réserve des salles |
+| `claire.martin@acme.example` | Superadmin, dirigeante | Tout voir, gérer les accès |
+| `karim.benali@acme.example` | Conducteur de travaux, groupes « Direction » + « Travaux » | Rapports `editor`, Collecte `manager` |
+| `julie.robert@acme.example` | Assistante administrative, groupe « Administratif » | Rapports `viewer`, Collecte `reviewer` |
 
-Une dizaine d'autres utilisateurs (sans connexion rapide) peuplent l'admin et les plannings.
+Une dizaine d'autres utilisateurs peuplent l'admin. Groupes de démo : Direction, Travaux, Administratif, Finance, Agence Grenoble, Agence Annecy.
 
 ## 6. Droits d'accès
 
-### Modèle
-- **Superadmin** : un drapeau sur l'utilisateur. Voit tout, accède à `/app/admin`, donne et retire tous les droits.
-- **Groupes** : un utilisateur appartient à 0..n groupes. Chaque groupe a une **origine** affichée en badge : `Google Workspace`, `Microsoft Entra ID` ou `Local`. En démo, tout est en JSON ; le badge et la modale expliquent qu'en prod les groupes et leurs membres sont synchronisés depuis l'annuaire du client.
-- **Rôles par outil** : chaque outil déclare ses rôles, ordonnés du plus faible au plus fort.
-  - Rapports : `viewer` (générer les rapports existants) < `editor` (+ créer / modifier un gabarit, voir toutes les entités)
-  - Salles : `user` (réserver, annuler ses réservations) < `manager` (+ gérer les salles, annuler n'importe quelle réservation)
-- **Attribution** : `(sujet, outil, rôle)` où sujet = un groupe **ou** un utilisateur.
-- **Droit effectif** d'un utilisateur sur un outil = le rôle le plus fort parmi ses attributions directes et celles de ses groupes. Pas d'attribution = pas d'accès = la tuile n'apparaît pas.
-- **Mode d'attribution** (`config.ASSIGNMENT_MODE`) : `groups`, `individual` ou `both` (défaut démo : `both`). C'est un choix par client ; l'admin masque l'onglet inutile.
+Modèle inchangé (superadmin, groupes avec origine, rôles par outil, attribution groupe ou personne, droit effectif = rôle le plus fort, `ASSIGNMENT_MODE`). Toute la logique reste dans `core/permissions.py`.
 
-Toute la logique tient dans `core/permissions.py` (fonctions pures, testées). Les routes utilisent une dépendance FastAPI `require_tool_role(tool_id, min_role)`.
+Rôles des outils :
+- **Rapports** : `viewer` (générer les rapports, sur les agences de son département) < `editor` (+ personnaliser les gabarits, déposer un fichier de données, voir toutes les agences).
+- **Collecte** : `viewer` (voir le tableau de bord et les documents) < `reviewer` (+ valider ou refuser un document, relancer à la main) < `manager` (+ gérer les tiers, les types de documents, les exigences et les règles de relance).
 
-### Écran d'administration (`/app/admin`, superadmin seulement)
-L'ergonomie compte : c'est l'écran qui vend le produit à un DSI.
-1. **Onglet « Par groupe »** : tableau groupes × outils. Chaque cellule = un menu déroulant (`—`, puis les rôles de l'outil). Changement immédiat via HTMX, toast de confirmation.
-2. **Onglet « Par personne »** : liste filtrable des utilisateurs (recherche par nom / e-mail). Pour chaque personne : ses groupes (badges), ses attributions directes (modifiables), et une colonne **« Accès effectif »** qui indique d'où vient le droit (« editor, via Direction »).
-3. Case « Superadmin » sur chaque personne (on ne peut pas se retirer son propre statut).
-4. Badge ⓘ « Source des groupes » → modale (voir §8).
+L'écran d'administration ne change pas de fonctionnement ; il est restylé. Les attributions de démo sont réécrites pour les deux outils.
 
 ## 7. Données (JSON)
 
-Fichiers dans `data/`, chargés au démarrage par `core/store.py` dans un état **en mémoire**. Les modifications (réservations, droits) vivent en mémoire jusqu'au redémarrage ou au bouton « Réinitialiser la démo ». On n'écrit jamais dans les JSON.
+Toujours chargées au démarrage dans un état **en mémoire**, jamais réécrites. Les fichiers déposés (Excel des rapports, documents des tiers) restent en mémoire, limités à 5 Mo, et disparaissent au redémarrage ou au reset.
 
 ```
 data/
-├── users.json          # id, email, first_name, last_name, job_title, department, is_superadmin
-├── groups.json         # id, name, source (google|entra|local), member_ids
-├── assignments.json    # subject_type (group|user), subject_id, tool_id, role
+├── users.json
+├── groups.json
+├── assignments.json
 ├── reports/
-│   ├── templates.json  # gabarits disponibles (id, nom fr/en, paramètres)
-│   └── activity.json   # données métier fictives : sites, mois, CA, commandes, effectifs…
-└── rooms/
-    ├── rooms.json      # id, nom, étage, capacité, équipements
-    └── bookings.json   # réservations de la semaine en cours (dates relatives, voir ci-dessous)
+│   ├── templates.json      # gabarits + paramètres de personnalisation par défaut (§9)
+│   ├── activity.json       # activité fictive par agence et par mois (CA, chantiers, heures…)
+│   └── samples/
+│       └── suivi-chantiers.xlsx   # fichier d'exemple à télécharger puis déposer
+└── collect/
+    ├── document_types.json # id, nom fr/en, durée de validité en mois (null = permanent), formats acceptés
+    ├── profiles.json       # types de tiers (sous-traitant gros œuvre, électricien, intérim…) → documents exigés
+    ├── third_parties.json  # id, raison sociale, SIRET fictif, contact (nom, e-mail), profil
+    ├── submissions.json    # dépôts existants : tiers, type, date de dépôt, date d'expiration, statut
+    └── reminders.json      # règles de relance (voir §10)
 ```
 
-- Les dates des réservations sont **relatives** (« lundi de la semaine courante, 10h ») pour que la démo ait toujours l'air vivante, quel que soit le jour.
-- Données réalistes mais clairement fictives. Aucun nom d'entreprise réelle.
-- `core/datasources.py` définit une interface minimale (`DataSource.load(name) -> list[dict]`) avec **une seule** implémentation : `JsonSource`. Les sources de prod ne sont **pas** codées, seulement décrites dans les modales.
+- Les dates sont **relatives** à la date du jour (« déposé il y a 5 mois, expire dans 12 jours ») pour que la démo ait toujours l'air vivante.
+- Le jeu de démo de la collecte : une douzaine de tiers, répartis pour que le tableau de bord soit parlant (environ 60 % à jour, 25 % avec un document qui expire bientôt, 15 % avec un document manquant ou expiré), et 2 ou 3 documents « à valider ».
+- Données réalistes mais clairement fictives. Aucun nom d'entreprise réelle, SIRET au format valide mais inventés.
 
 ## 8. Popups « Source des données »
 
-Sur chaque écran qui affiche des données (portail, admin, rapports, salles), un petit badge discret en haut à droite : `ⓘ Source : fichier de démo`. Au clic, une **modale élégante** (Alpine, fond flouté, fermeture par Échap / clic extérieur) :
+Composant et principe inchangés. Contenus par écran :
+- **Groupes / utilisateurs** : Google Workspace, Microsoft Entra ID.
+- **Rapports** : base de données de l'outil métier (PostgreSQL, SQL Server, MySQL), fichiers Excel ou CSV sur SharePoint / Google Drive / dossier partagé, API REST d'un logiciel (ERP, logiciel de devis, paie).
+- **Collecte** : fichiers stockés sur le serveur de l'instance (ou le stockage du client en mode B), e-mails envoyés depuis l'adresse de l'entreprise, liste des tiers importée depuis la comptabilité ou un fichier Excel. **En option : vérification automatique par IA** du document déposé (bon type, date de validité, numéro SIRET qui correspond).
+- **Ce qui ne bouge pas** : « Vos données restent en Europe, dans une instance qui n'est qu'à vous, ou sur votre propre serveur. »
 
-- **Ce que vous voyez** : d'où viennent ces données dans la démo.
-- **En production** : les connecteurs possibles pour cet écran, sous forme de cartes avec une icône simple :
-  - Groupes / utilisateurs : Google Workspace, Microsoft Entra ID, LDAP / Active Directory.
-  - Données des rapports : PostgreSQL / SQL Server / MySQL, BigQuery / Snowflake, fichiers CSV / Excel déposés (SFTP, SharePoint, Google Drive), API REST de l'outil métier.
-  - Salles : Google Calendar / Outlook (ressources de salle), ou base interne.
-- **Ce qui ne bouge pas** : « Les données restent chez vous : Toolbox tourne sur votre serveur, derrière votre VPN. »
+## 9. Outil 1 — Rapports PDF (`/app/reports`)
 
-Le contenu de chaque modale vient d'un dictionnaire par écran, traduit fr / en. Un seul composant Jinja `source_badge(screen_id)` réutilisé partout.
+L'idée à faire passer : **« vos documents récurrents sortent tout seuls, à vos couleurs, à partir de vos données »**.
 
-## 9. Outil 1 — Générateur de rapports PDF (`/app/reports`)
+### Gabarits de démo
+1. **Rapport d'activité mensuel** (par agence) : KPI (CA, chantiers en cours, heures, évolution vs mois précédent), un tableau, un graphique en barres en HTML/CSS.
+2. **Attestation employeur** (RH) : choisir un salarié → document d'une page.
+3. **Synthèse de chantiers** : alimentée par un **fichier Excel ou CSV déposé** (colonnes attendues documentées dans l'écran, fichier d'exemple téléchargeable). Montre le cas « on part de vos exports ».
 
-Parcours :
-1. Liste des gabarits disponibles (2 en démo) :
-   - **Rapport d'activité mensuel** : par site et par mois. KPI (CA, commandes, panier moyen, évolution vs mois précédent), un tableau, un graphique en barres **en HTML/CSS** (pas de lib graphique).
-   - **Attestation employeur** (RH) : choisir un employé → document d'une page avec en-tête Acme, texte, date, signature fictive.
-2. Formulaire de paramètres (site + mois, ou employé). Les choix possibles dépendent du rôle : `viewer` ne voit que les sites de son département ; `editor` voit tout.
-3. **Aperçu HTML** dans la page (HTMX), puis bouton « Télécharger le PDF » (WeasyPrint, même gabarit Jinja).
-4. `editor` seulement : bouton « Modifier le gabarit » qui ouvre une modale « Bientôt : éditeur de gabarits » (on montre la vision sans la coder).
+### Parcours « générer » (`viewer` et plus)
+1. Liste des gabarits en cartes, avec une miniature HTML du document.
+2. Paramètres (agence + mois, salarié, ou fichier déposé). Les choix dépendent du rôle.
+3. **Aperçu HTML** à droite, mis à jour en direct (HTMX), puis « Télécharger le PDF ».
 
-Le PDF doit être propre : en-tête avec logo texte « Acme », pied de page avec date de génération et « Généré par Toolbox », numéros de page.
+### Parcours « personnaliser » (`editor`)
+Un écran en deux colonnes : formulaire à gauche, **aperçu en direct** à droite (rafraîchi à chaque changement, avec une transition douce).
+- **Identité** : logo (fichier image déposé, ou logo texte), couleur principale (sélecteur + 6 couleurs proposées), police des titres (3 choix).
+- **Textes** : titre du document, paragraphe d'introduction, mentions de pied de page, signataire (nom, fonction).
+- **Contenu** : sections affichées ou masquées (KPI, tableau, graphique, commentaire), ordre des sections (glisser-déposer simple ou flèches haut / bas), colonnes du tableau.
+- Boutons « Enregistrer » (en mémoire), « Revenir aux réglages par défaut ».
+- Encart « Besoin d'un gabarit entièrement sur mesure ? C'est une prestation » (texte seulement).
 
-## 10. Outil 2 — Réservation de salles (`/app/rooms`)
+Les réglages sont stockés par gabarit dans l'état en mémoire et appliqués au PDF comme à l'aperçu (variables CSS injectées dans le gabarit Jinja).
 
-- **Vue semaine** (lundi → vendredi, 8h → 19h, créneaux de 30 min) : salles en colonnes ou en onglets, réservations en blocs. Navigation semaine précédente / suivante.
-- Clic sur un créneau libre → modale : salle, début, durée (30 min à 4 h), objet. Validation → le bloc apparaît (HTMX). Refus si conflit, avec message clair.
-- Clic sur une réservation : détail. Bouton « Annuler » si c'est la mienne (`user`) ou si je suis `manager`.
-- Filtres : capacité minimale, équipement (écran, visio, tableau blanc).
-- `manager` : onglet « Gérer les salles » (ajouter, renommer, désactiver une salle).
-- 5 salles de démo, une vingtaine de réservations dans la semaine.
+### Qualité du PDF
+En-tête avec logo, pied de page avec date de génération et « Généré par Toolbox », numéros de page, typographie soignée. Un PDF moche ruine la démo.
+
+## 10. Outil 2 — Collecte de documents (`/app/collect`)
+
+L'idée à faire passer : **« les documents arrivent sans courir après »**.
+
+### Concepts
+- **Type de document** : attestation URSSAF (validité 6 mois), extrait Kbis (3 mois), attestation d'assurance décennale (12 mois), RIB (permanent), liste des salariés étrangers (6 mois).
+- **Profil de tiers** : la liste des documents exigés pour un type de tiers.
+- **Tiers** : une entreprise externe, avec un contact et un profil.
+- **Dépôt** : un fichier déposé pour un type de document, avec une date d'expiration et un statut `pending` (à valider) → `accepted` ou `rejected` (avec motif).
+- **Statut d'un tiers**, calculé dans `service.py` (fonction pure, testée) :
+  - **rouge** : un document exigé manque, est expiré ou a été refusé sans nouveau dépôt ;
+  - **orange** : un document expire dans moins de 30 jours, ou attend une validation ;
+  - **vert** : tout est valide.
+
+### Écrans internes
+1. **Tableau de bord** : compteurs animés (à jour / bientôt / manquant), puis la liste des tiers avec leur pastille de statut et une **mini-matrice** documents × état. Filtres par statut et par profil, recherche.
+2. **Fiche d'un tiers** : ses documents (aperçu du fichier, dates, statut), **historique** (invitation, relances, dépôts, validations), boutons :
+   - « Copier le lien de dépôt » et **« Ouvrir le portail du tiers »** (nouvel onglet) : c'est le moment clé de la démo ;
+   - « Relancer maintenant » (`reviewer`) ;
+   - « Valider » / « Refuser avec un motif » sur chaque dépôt en attente (`reviewer`).
+3. **À valider** : la file des dépôts en attente, traitable à la suite.
+4. **Réglages** (`manager`) : tiers (ajouter, modifier, désactiver), types de documents, profils, règles de relance.
+5. Badge ⓘ « Vérification automatique » → modale qui décrit l'option IA de la vraie version, sans appel réel.
+
+### Portail externe du tiers (`/p/<token>`)
+Comment ça marche, et pourquoi c'est possible dans notre stack : c'est une **page publique de l'application, hors connexion**, dont l'adresse contient un **jeton signé** (itsdangerous) qui identifie le tiers. Qui a le lien peut déposer, et seulement pour ce tiers. Pas de compte à créer.
+- La page est aux couleurs d'Acme (réglages d'identité des rapports réutilisés), pas à celles de Toolbox, avec la mention « Propulsé par Toolbox ».
+- Elle liste les documents demandés avec leur état : « à fournir », « expire le… », « reçu, en cours de vérification », « refusé : motif ».
+- Dépôt par glisser-déposer ou sélection (PDF, JPG, PNG, 5 Mo max), saisie de la date d'expiration si le type en a une, barre de progression et confirmation animée.
+- Jeton invalide ou modifié → page d'erreur propre. En production, le jeton expire et peut être révoqué (dit dans la modale « En production », pas codé).
+- La page est utilisable sur téléphone : c'est souvent là qu'un artisan dépose.
+
+### Relances et horloge de démo
+- Règles par défaut (`reminders.json`, modifiables par le `manager`) : invitation à l'ajout du tiers ; relance à J+7 et J+14 si un document manque ; rappel 30 jours et 7 jours avant expiration ; alerte interne au `manager` quand un document expire.
+- `service.run_reminders(today)` calcule les e-mails dus et les envoie dans la **boîte d'envoi simulée** (`core/outbox.py`), sans doublon.
+- **Horloge de démo** : un bouton « Avancer de 30 jours » (menu utilisateur et panneau Guide) décale `clock.today()`, relance `run_reminders`, et affiche un toast « 4 relances envoyées ». Le tableau de bord change de couleurs. « Réinitialiser la démo » remet l'horloge à zéro.
+
+### Boîte d'envoi simulée (`/app/outbox`)
+Accessible depuis l'en-tête (icône enveloppe avec un compteur). Liste des e-mails « envoyés » : destinataire, objet, date de démo, et le **rendu du mail** tel que le tiers le recevrait (HTML, aux couleurs d'Acme, avec le lien de dépôt cliquable). Bandeau : « Démo : aucun e-mail n'est réellement envoyé. »
 
 ## 11. Portail (`/app`)
 
-- En-tête : nom du produit (`config.PRODUCT_NAME = "Toolbox"`), sélecteur « Voir en tant que », switch FR / EN, menu utilisateur (réinitialiser, se déconnecter).
-- Accueil : « Bonjour Julie » + **grille de tuiles** : seulement les outils accessibles, avec le rôle affiché en petit (« Lecteur »). Les deux tuiles « Bientôt » sont toujours visibles, grisées ; clic → modale courte décrivant l'outil.
-- Superadmin : une tuile ou un lien « Administration ».
-- Accès direct à l'URL d'un outil sans droit → page 403 propre (« Vous n'avez pas accès à cet outil. Contactez votre administrateur. »).
+Fonctionnement inchangé (tuiles selon les droits, rôle affiché, tuiles « Bientôt », lien Administration, 403 propre). Ajouts :
+- Accueil : en plus des tuiles, un bandeau d'**activité récente** (« 3 documents reçus cette semaine », « 12 rapports générés ce mois-ci ») qui donne vie au portail.
+- En-tête : icône de la boîte d'envoi, bouton « Guide de la démo ».
+- Tuiles « Bientôt » : Suivi des échéances, Consolidation de fichiers Excel, Annuaire, chacune avec une modale qui décrit le cas d'usage en 3 lignes.
 
 ## 12. Landing page (`/`)
 
-Page unique, sobre, **sans capture d'écran ni formulaire**. Sections :
-1. Accroche : « Vos outils internes, sur votre serveur, en une seule page. » + sous-titre + bouton « Voir la démo » → `/app/login`.
-2. Le problème : outils dispersés, fichiers Excel, demandes à l'IT, données sensibles envoyées dans des SaaS.
-3. Comment ça marche : 3 étapes (installé chez vous, connexion avec l'e-mail de l'entreprise, chacun voit ses outils).
-4. Les outils : rapports PDF, salles, + « bientôt » annuaire, congés.
-5. Sécurité : hébergé chez vous, derrière votre VPN, vos données ne sortent pas, accès par groupe.
-6. Pied de page : nom du produit, contact (texte seulement, pas de lien mailto pour l'instant).
+Elle doit **expliquer tout le projet** à un dirigeant de PME qui ne connaît rien, et donner envie d'ouvrir la démo. Page unique, longue, très soignée. **Pas de capture d'écran figée** : les visuels sont des **maquettes vivantes en HTML/CSS** du produit (mêmes composants que l'app), animées.
 
-Tous les textes passent par l'i18n. Le contenu est provisoire : il doit être facile à réécrire (un bloc de template par section).
+Sections :
+1. **Accroche** : promesse centrée sur les tâches répétitives (ex. « Vos tâches répétitives, automatisées. Vos outils internes, au même endroit. ») + sous-titre + boutons « Voir la démo » et « Comment ça marche ». Visuel : la maquette du portail, dont les tuiles apparaissent une à une.
+2. **Le problème** : ce que vivent les PME (relancer des documents par mail, refaire le même rapport chaque mois dans Excel, des fichiers partout). Chiffres présentés comme des exemples, pas comme des statistiques.
+3. **Deux histoires, deux outils phares** :
+   - **Collecte** : animation qui raconte « demande envoyée → relance automatique → document reçu → validé », avec une matrice qui passe du rouge au vert.
+   - **Rapports** : animation « vos données (tableau Excel) → gabarit à vos couleurs → PDF ».
+4. **Ce qu'on peut automatiser chez vous** : grille d'exemples (suivi des échéances, consolidation de fichiers Excel, onboarding d'un salarié, annuaire, demandes internes…). Message : « vous n'y aviez peut-être pas pensé ».
+5. **L'offre** : les trois étages (socle en abonnement, outils paramétrables, sur-mesure en prestation). Pas de prix tant que le pricing n'est pas décidé.
+6. **Comment ça marche** : 3 étapes (on échange sur vos tâches, on paramètre vos outils, votre équipe se connecte avec son compte Google ou Microsoft).
+7. **Sécurité et données** : instance dédiée hébergée en Europe ou installée chez vous, accès par rôle, sauvegardes, aucune donnée revendue.
+8. **FAQ** courte (4 à 6 questions : « et si j'ai déjà un outil ? », « combien de temps pour démarrer ? », « mes données ? »…).
+9. **Appel final** : « Voir la démo » + contact (texte seulement).
 
-## 13. i18n
+Tous les textes passent par l'i18n, un bloc de template par section pour pouvoir réécrire facilement. Navigation fixe qui se compacte au défilement, ancres vers les sections.
 
-- Deux langues : `fr` (défaut) et `en`. Dictionnaires plats `app/i18n/fr.json` / `en.json`, clés en notation pointée (`portal.welcome`).
-- Fonction `t(key, **kwargs)` exposée comme global Jinja. Une clé manquante affiche la clé et log un warning.
-- **Résolution de la langue**, dans cet ordre : paramètre `?lang=fr|en` → cookie `lang` → en-tête `Accept-Language` → `fr`. Quand `?lang=` est présent, on pose le cookie.
-- Switch FR / EN dans l'en-tête (landing et portail) : recharge la page courante avec `?lang=` en conservant le chemin et les autres paramètres.
-- Les PDF sont générés dans la langue courante. Les dates sont formatées selon la langue (Babel).
-- Un test vérifie que `fr.json` et `en.json` ont exactement les mêmes clés.
+## 13. Visite guidée et panneau « Guide de la démo »
+
+But : qu'un prospect seul comprenne la démo en 3 minutes, et qu'Alex ait un fil conducteur en live.
+
+### Panneau « Guide de la démo »
+- Bouton flottant en bas à droite sur toutes les pages `/app` (et le portail du tiers), qui ouvre un panneau latéral.
+- Contenu : le **scénario de démo** (§17) sous forme de liste d'étapes cochables, chaque étape avec une phrase d'explication et un bouton « Y aller » (change de compte si besoin, puis navigue). Les étapes se cochent seules quand l'action est faite (ex. un document déposé) ; l'état est gardé dans `localStorage`.
+- Raccourcis : « Avancer de 30 jours », « Ouvrir la boîte d'envoi », « Réinitialiser la démo ».
+
+### Visite guidée (bulles)
+- Composant maison `tour.js` (Alpine, environ 150 lignes, pas de librairie) : le reste de la page s'assombrit, l'élément visé est mis en avant, une bulle explique, avec « Suivant », « Précédent », « Passer » et un indicateur d'étape. Navigation au clavier, Échap pour quitter.
+- Une visite par écran clé (portail, tableau de bord de la collecte, portail du tiers, personnalisation d'un gabarit, administration), déclenchée automatiquement **à la première visite** de l'écran, relançable depuis le panneau.
+- Les étapes sont déclarées dans le template de l'écran (attributs `data-tour-step`, `data-tour-text` avec une clé i18n) : ajouter une étape ne demande pas de JS.
 
 ## 14. Design
 
-- Pico CSS, thème clair, une couleur d'accent neutre (bleu ardoise) définie en variable CSS pour la changer en une ligne.
-- Responsive correct (la démo peut être montrée sur une tablette) sans y passer du temps.
-- Modales : composant unique dans `templates/components/modal.html`.
-- Pas d'images, pas d'illustrations. Icônes : quelques SVG inline simples.
+Objectif : que le site soit **vraiment beau**, au niveau d'un bon SaaS récent, tout en restant léger.
+
+- **Design system en CSS** (`static/css/tokens.css`) : couleurs (une couleur de marque, neutres chauds, couleurs de statut vert / orange / rouge accessibles), échelle typographique, espacements, rayons, ombres, durées et courbes d'animation. Changer la couleur de marque = une variable.
+- **Typographie** : Inter pour le texte, une police de titres à caractère pour la landing et les grands titres. Chiffres tabulaires dans les tableaux et compteurs.
+- **Composants soignés** : boutons (états survol, focus, chargement), champs, sélecteurs, cartes, pastilles de statut, tableaux, onglets, toasts, modales, états vides illustrés (SVG inline simple), squelettes de chargement pour les remplacements HTMX.
+- **Animations** (`motion.css`) :
+  - apparition des sections de la landing au défilement, maquettes animées en boucle discrète ;
+  - transitions de page et de contenu HTMX via View Transitions ;
+  - micro-interactions : compteurs qui défilent, pastille qui change de couleur, confirmation de dépôt, toast qui glisse ;
+  - tout respecte `prefers-reduced-motion` (animations coupées, contenu identique).
+- **Illustrations et icônes** : SVG inline uniquement (jeu d'icônes cohérent au trait, comme aujourd'hui dans `templating.py`). Pas d'images bitmap hormis le logo déposé par l'utilisateur.
+- **Mode sombre** : pas en v2 (les variables le permettront plus tard).
+- **Responsive** : la landing et le portail du tiers doivent être impeccables sur téléphone ; l'app interne doit rester utilisable sur tablette.
+- **Accessibilité** : contrastes AA, focus visibles, modales et visite guidée utilisables au clavier.
 
 ## 15. Tests (minimum)
 
-- `permissions` : droit effectif via groupe, via attribution directe, le plus fort l'emporte, aucun droit, superadmin.
-- `i18n` : mêmes clés dans les deux langues, ordre de résolution de la langue.
-- `rooms` : refus d'une réservation en conflit, annulation selon le rôle.
-- `reports` : le PDF se génère (octets non vides, commence par `%PDF`).
-- Routes : un `viewer` reçoit 403 sur une action `editor` ; un non connecté est redirigé vers le login.
+- `permissions`, `i18n`, routes : inchangés, adaptés aux nouveaux outils (un `viewer` de la collecte reçoit 403 sur « Valider » ; un non connecté est redirigé vers le login).
+- `reports` : le PDF se génère pour chaque gabarit ; les réglages de personnalisation se retrouvent dans le HTML rendu (couleur, textes, sections masquées) ; un fichier Excel et un CSV d'exemple alimentent la synthèse ; un fichier aux mauvaises colonnes donne une erreur claire.
+- `collect` :
+  - statut d'un tiers (vert / orange / rouge) selon les dépôts et la date ;
+  - `run_reminders` envoie les bons e-mails aux bonnes dates et jamais deux fois ;
+  - dépôt par le portail externe avec un jeton valide ; jeton modifié → refus ; fichier trop gros ou mauvais format → refus ;
+  - valider / refuser selon le rôle.
+- `outbox` : un envoi apparaît dans la boîte, le reset la vide.
 
-## 16. Ordre de réalisation
+## 16. Ordre de réalisation (migration depuis la v1)
 
-1. Squelette : FastAPI, Docker, uv, base.html, Pico/HTMX/Alpine vendorisés, i18n + switch. → la page `/` s'affiche en fr et en.
-2. `store` + JSON + auth simulée + « Voir en tant que » + portail avec tuiles.
-3. `permissions` + tests + écran d'admin.
-4. Outil salles.
-5. Outil rapports + PDF.
-6. Popups « Source des données » partout.
-7. Landing.
-8. README (lancer, se connecter, scénario de démo de 5 minutes).
+1. **Ménage** : retirer l'outil salles, la tuile congés, leurs données, textes et tests. Ajouter les tuiles « Bientôt » de la v2. → l'app démarre, les tests passent.
+2. **Design system** : tokens, polices, composants, `motion.css`, retrait de Pico ; restyler `base.html`, le login, le portail et l'admin.
+3. **Socle de la démo** : `clock.py`, `outbox.py` + écran boîte d'envoi, bouton « Avancer de 30 jours », reset étendu.
+4. **Collecte** : données, `service.py` (statuts, relances) + tests, écrans internes.
+5. **Portail externe du tiers** (`/p/<token>`) + tests.
+6. **Rapports v2** : personnalisation par formulaire avec aperçu en direct, gabarit « Synthèse de chantiers » alimenté par Excel / CSV, nouvelles données Acme Bâtiment.
+7. **Popups « Source des données »** : contenus mis à jour.
+8. **Landing** refondue avec maquettes animées.
+9. **Visite guidée + panneau Guide de la démo.**
+10. **README** : lancement, comptes, scénario de démo.
 
 À chaque étape : l'app tourne et les tests passent.
 
-## 17. Scénario de démo (à mettre dans le README)
+## 17. Scénario de démo (à mettre dans le README et dans le panneau Guide)
 
-1. Landing → « Voir la démo ».
-2. Connexion avec Julie (employée) : 2 outils, rôle lecteur. Génère un rapport de son site, réserve une salle.
-3. « Voir en tant que » Karim (manager) : voit tous les sites, gère les salles.
-4. « Voir en tant que » Claire (superadmin) : admin → donne l'outil Rapports en `editor` au groupe Commercial → retour sur Julie, ça a changé.
-5. Ouvrir une popup « Source des données » : « chez vous, ce serait votre BigQuery / votre Entra ID ».
-6. Passer en anglais.
+1. **Landing** → « Voir la démo ».
+2. **Karim** (conducteur de travaux, `manager` de la collecte) : tableau de bord, 2 sous-traitants en rouge. Il ouvre la fiche de « Bati-Sud », voit qu'il manque l'attestation URSSAF et les relances déjà parties.
+3. « Ouvrir le portail du tiers » : nouvel onglet, page aux couleurs d'Acme, sans connexion. Dépôt de l'attestation (un PDF d'exemple est proposé en téléchargement dans le panneau Guide).
+4. Retour : le document est « à valider ». « Voir en tant que » **Julie** (`reviewer`) le valide → Bati-Sud passe au vert.
+5. « Avancer de 30 jours » : des pastilles passent à l'orange, la boîte d'envoi montre les relances automatiques.
+6. **Rapports** (Karim, `editor`) : personnaliser le rapport d'activité (logo, couleur, sections) avec l'aperçu en direct, puis télécharger le PDF. Déposer le fichier Excel d'exemple dans « Synthèse de chantiers ».
+7. « Voir en tant que » **Claire** (superadmin) : administration → donner la collecte en `manager` au groupe Administratif → retour sur Julie, ça a changé.
+8. Ouvrir une popup « Source des données » : « chez vous, ce serait votre comptabilité, votre SharePoint, votre compte Microsoft ».
+9. Passer en anglais.
