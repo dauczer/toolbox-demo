@@ -1,0 +1,13 @@
+{# 9. Appel final : bouton vers la démo et contact en texte. #}
+<section class="final" id="contact">
+  <div class="wrap">
+    <div class="final-card reveal">
+      <div class="final-glow" aria-hidden="true"></div>
+      <span class="brand-mark final-mark" aria-hidden="true">{{ icon('toolbox', 26) }}</span>
+      <h2 class="display">{{ t('landing.final.title') }}</h2>
+      <p class="final-text">{{ t('landing.final.text', company=config.COMPANY_NAME) }}</p>
+      <a class="btn btn-primary btn-xl" href="/app/login">{{ t('landing.cta') }} <span class="icon-nudge">{{ icon('arrow-right', 18) }}</span></a>
+      <p class="final-contact">{{ icon('mail', 15) }} {{ t('landing.final.contact', email=config.CONTACT_EMAIL) }}</p>
+    </div>
+  </div>
+</section>

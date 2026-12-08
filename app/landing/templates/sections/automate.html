@@ -1,0 +1,21 @@
+{# Idées d'outils : chaque outil est construit sur mesure, ce ne sont que des exemples. #}
+<section class="section section-tint" id="ideas">
+  <div class="wrap">
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.automate.title') }}</h2>
+      <p class="section-lead">{{ t('landing.automate.intro') }}</p>
+    </header>
+    <div class="idea-grid">
+      {% for key, icon_name, h in (
+        ('deadlines', 'clock', 58), ('excel', 'table', 150), ('onboarding', 'user-plus', 300),
+        ('directory', 'users', 220), ('requests', 'message', 266), ('letters', 'file-text', 20)) %}
+      <article class="idea reveal" style="--i: {{ loop.index0 % 3 }}; --tile-h: {{ h }}">
+        <span class="idea-icon">{{ icon(icon_name, 20) }}</span>
+        <h3>{{ t('landing.automate.' ~ key ~ '.title') }}</h3>
+        <p>{{ t('landing.automate.' ~ key ~ '.text') }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="idea-more reveal"><a href="#contact">{{ t('landing.automate.more') }} {{ icon('arrow-right', 14) }}</a></p>
+  </div>
+</section>

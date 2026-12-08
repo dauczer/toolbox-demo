@@ -1,30 +1,18 @@
-{# dark-band : la section sur le fond inverse. Les faits à gauche, le schéma de l'instance à droite. #}
-{% set spec = {
-  'layout': 'hub',
-  'alt': t('landing.security.diagram'),
-  'center': {'label': t('landing.security.dg.core'), 'icon': 'ui:server'},
-  'spokes': [
-    {'label': 'Google', 'icon': 'google-icon'},
-    {'label': 'Microsoft', 'icon': 'microsoft-icon'},
-    {'label': t('landing.security.dg.backups'), 'icon': 'ui:database'},
-    {'label': t('landing.security.dg.vpn'), 'icon': 'ui:shield'},
-    {'label': t('landing.security.dg.excel'), 'icon': 'file-type-excel'}
-  ]
-} %}
-<section class="section ground-inverse" id="security" aria-labelledby="security-h">
+{# Sécurité et données : une bande courte, quatre engagements. #}
+<section class="section section-tint" id="security">
   <div class="wrap">
-    <div class="grid">
-      <div class="span-5">
-        <h2 id="security-h">{{ t('landing.security.title') }} <span class="muted">{{ t('landing.security.lead') }}</span></h2>
-        <ul class="rows lp-rows">
-          {% for key in ['signin', 'roles', 'backups', 'exit'] %}
-          <li><span class="rows__name">{{ t('landing.security.' ~ key ~ '.label') }}</span><p>{{ t('landing.security.' ~ key ~ '.text') }}</p></li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div class="frame frame--split span-6 start-7">
-        <div class="dg" data-diagram data-icon-base="/static/vendor/tasteskill/icons/"><script type="application/json">{{ spec|tojson }}</script></div>
-      </div>
-    </div>
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.security.title') }}</h2>
+      <p class="section-lead">{{ t('landing.security.lead') }}</p>
+    </header>
+    <ul class="security-grid">
+      {% for key, icon_name in (('instance', 'server'), ('roles', 'users'), ('backups', 'history'), ('resale', 'lock')) %}
+      <li class="reveal" style="--i: {{ loop.index0 }}">
+        <span class="security-icon">{{ icon(icon_name, 18) }}</span>
+        <strong>{{ t('landing.security.' ~ key ~ '.title') }}</strong>
+        <small>{{ t('landing.security.' ~ key ~ '.text') }}</small>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>

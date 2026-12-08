@@ -1,0 +1,34 @@
+{# 5. L'offre : trois étages, sans prix tant que le pricing n'est pas décidé. #}
+<section class="section" id="offer">
+  <div class="wrap">
+    <header class="section-head section-head-center reveal">
+      <h2 class="display">{{ t('landing.offer.title') }}</h2>
+    </header>
+    <div class="tiers">
+      {% for key in ('base', 'tools', 'custom') %}
+      <article class="tier tier-{{ key }} reveal" style="--i: {{ loop.index0 }}">
+        {% set floor = loop.index %}
+        <div class="tier-stack" aria-hidden="true">
+          {% for level in (3, 2, 1) %}<i class="{{ 'is-on' if level == floor }}"></i>{% endfor %}
+        </div>
+        <p class="tier-floor">{{ t('landing.offer.floor', n=loop.index) }}</p>
+        <h3>{{ t('landing.offer.' ~ key ~ '.name') }}</h3>
+        <p class="tier-mode"><span class="chip{{ ' chip-brand' if key == 'tools' }}">{{ t('landing.offer.' ~ key ~ '.mode') }}</span></p>
+        <p class="tier-text">{{ t('landing.offer.' ~ key ~ '.text') }}</p>
+        <ul class="tier-list">
+          {% for n in (1, 2, 3) %}
+          <li>{{ icon('check', 14) }}{{ t('landing.offer.' ~ key ~ '.b' ~ n) }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="offer-start reveal">
+      <p class="offer-start-title">{{ t('landing.offer.start') }}</p>
+      <ol>
+        {% for n in (1, 2, 3) %}<li><span>{{ n }}</span>{{ t('landing.offer.step' ~ n) }}</li>{% endfor %}
+      </ol>
+      <p class="offer-note">{{ t('landing.offer.note') }}</p>
+    </div>
+  </div>
+</section>

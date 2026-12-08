@@ -1,82 +1,24 @@
+{% extends "base.html" %}
+{% from "components/brand.html" import brand %}
+{% block title %}{{ config.PRODUCT_NAME }} — {{ t('landing.title') }}{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/landing.css">{% endblock %}
+{% block scripts %}<script src="/static/js/landing.js" defer></script>{% endblock %}
 {#
-  Landing de Toolbox, construite avec le kit tasteskill (MIT, vendorisé dans /static/vendor/tasteskill).
-  type: software · deal: hero centred, nav-split (tiré de nav-cards : pas de photographies), close-type,
-  footer-statement, rythme dark-band (Sécurité), boutons arrow, marque arc, fond éclairé sand,
-  palette teal-on-paper, typo bricolage (Bricolage Grotesque / Figtree / DM Mono), effet grain-gradient
-  dans la fenêtre du hero, moment pinned-chapters (Collecte).
-  Une section = un fichier dans sections/. Le CSS de page (uniquement dans les visuels) est dans landing.css.
+  Une section = un bloc = un fichier dans sections/.
+  Pour réécrire une section : modifier son fichier, ou surcharger son bloc dans un gabarit qui étend celui-ci.
 #}
-{%- set V = '/static/vendor/tasteskill/' -%}
-<!doctype html>
-<html lang="{{ lang }}" data-type="software" data-radius="soft" data-ground="sand" data-buttons="arrow" data-motion>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ t('landing.title') }}</title>
-<meta name="description" content="{{ t('landing.description') }}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="{{ t('landing.title') }}">
-<meta property="og:description" content="{{ t('landing.description') }}">
-<meta property="og:image" content="/static/img/share.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f7f9f8">
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
-<link rel="preload" href="/static/vendor/fonts/landing/bricolage-grotesque-400-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/vendor/fonts/landing/figtree-400-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/vendor/fonts/landing/fonts.css">
-<link rel="stylesheet" href="{{ V }}system.css">
-<link rel="stylesheet" href="{{ V }}ui/cards.css">
-<link rel="stylesheet" href="{{ V }}motion/motion.css">
-<link rel="stylesheet" href="{{ V }}backgrounds/backgrounds.css">
-<link rel="stylesheet" href="{{ V }}layout/layout.css">
-<link rel="stylesheet" href="{{ V }}icons/icon.css">
-<style>
-:root {
-  --p-bg: #f7f9f8; --p-surface: #ebf0ee; --p-ink: #06525c; --p-muted: #2f737d;
-  --p-accent: #06525c; --p-accent-ink: #f7f9f8; --p-action: #06525c; --p-action-ink: #f7f9f8;
-  --p-inv-bg: #06525c; --p-inv-surface: #205d66; --p-inv-ink: #f7f9f8; --p-inv-muted: #c1d0d2;
-  --p-inv-accent: #f7f9f8; --p-inv-accent-ink: #06525c; --p-inv-action: #f7f9f8; --p-inv-action-ink: #06525c;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-text: "Figtree", system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
-  --display-stretch: 96%;
-}
-</style>
-<link rel="stylesheet" href="{{ V }}ui/base.css">
-<link rel="stylesheet" href="{{ V }}ui/notify/fragment.css">
-<link rel="stylesheet" href="{{ V }}ui/files/fragment.css">
-<link rel="stylesheet" href="{{ V }}ui/checklist/fragment.css">
-<link rel="stylesheet" href="{{ V }}ui/toggles/fragment.css">
-<link rel="stylesheet" href="{{ V }}diagrams/diagram.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="{{ V }}backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="{{ V }}moments/moments.js">
-<link rel="modulepreload" href="{{ V }}moments/lib.js">
-<link rel="modulepreload" href="{{ V }}moments/pinned-chapters/moment.js">
-<link rel="stylesheet" href="/static/css/landing.css">
-<script src="/static/js/landing.js"></script>
-</head>
-<body>
+{% block body %}
+<a class="skip-link" href="#main">{{ t('landing.skip') }}</a>
 {% block nav %}{% include "landing/sections/nav.html" %}{% endblock %}
-<main id="top">
+<main id="main">
   {% block hero %}{% include "landing/sections/hero.html" %}{% endblock %}
-  {% block collect %}{% include "landing/sections/collect.html" %}{% endblock %}
-  {% block reports %}{% include "landing/sections/reports.html" %}{% endblock %}
-  {% block pricing %}{% include "landing/sections/pricing.html" %}{% endblock %}
-  {% block tools %}{% include "landing/sections/tools.html" %}{% endblock %}
+  {% block stories %}{% include "landing/sections/stories.html" %}{% endblock %}
+  {% block automate %}{% include "landing/sections/automate.html" %}{% endblock %}
+  {% block offer %}{% include "landing/sections/offer.html" %}{% endblock %}
   {% block security %}{% include "landing/sections/security.html" %}{% endblock %}
   {% block faq %}{% include "landing/sections/faq.html" %}{% endblock %}
+  {% block final %}{% include "landing/sections/final.html" %}{% endblock %}
 </main>
-{% block closing %}{% include "landing/sections/closing.html" %}{% endblock %}
-<script type="module" src="{{ V }}system.js"></script>
-<script type="module" src="{{ V }}motion/motion.js"></script>
-<script type="module" src="{{ V }}layout/layout.js"></script>
-<script type="module" src="{{ V }}diagrams/mount.js"></script>
-</body>
-</html>
+{% block footer %}{% include "landing/sections/footer.html" %}{% endblock %}
+{% endblock %}

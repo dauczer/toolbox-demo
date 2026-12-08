@@ -1,29 +1,16 @@
-{# faq : la paire de la page (texte à gauche, questions à droite à partir de la colonne 7), toutes les réponses ouvertes.
-   Sous le lien, le schéma qui répond à la première question : le logiciel métier et Toolbox échangent leurs données. #}
-{% set rows = [{'label': t('landing.faq.dg.sites'), 'meta': '24'}, {'label': t('landing.faq.dg.subs'), 'meta': '38'}, {'label': t('landing.faq.dg.budgets'), 'meta': '24'}] %}
-{% set spec = {
-  'layout': 'sync',
-  'alt': t('landing.faq.diagram'),
-  'left': {'label': t('landing.faq.dg.left'), 'icon': 'ui:building-2', 'rows': rows},
-  'link': {'label': t('landing.faq.dg.link'), 'icon': 'ui:refresh-cw'},
-  'right': {'label': config.PRODUCT_NAME, 'icon': '/static/img/favicon.svg', 'rows': rows}
-} %}
-<section class="section" id="faq" aria-labelledby="faq-h">
-  <div class="wrap">
-    <div class="grid">
-      <div class="span-5 stack-5">
-        <h2 id="faq-h">{{ t('landing.faq.title') }}</h2>
-        <p class="t-lead">{{ t('landing.faq.lead') }}</p>
-        <a class="link" href="mailto:{{ config.CONTACT_EMAIL }}">{{ t('landing.faq.write') }}</a>
-        <div class="panel lp-faq-panel">
-          <div class="dg" data-diagram data-icon-base="/static/vendor/tasteskill/icons/"><script type="application/json">{{ spec|tojson }}</script></div>
-        </div>
-      </div>
-      <div class="faq span-6 start-7">
-        {% for key in ['existing', 'third', 'delay', 'templates', 'vpn'] %}
-        <div class="faq__item"><h3>{{ t('landing.faq.' ~ key ~ '.q') }}</h3><p>{{ t('landing.faq.' ~ key ~ '.a') }}</p></div>
-        {% endfor %}
-      </div>
+{# 8. FAQ : accordéons natifs (<details name>) : ouvrir une question ferme les autres, sans script. #}
+<section class="section" id="faq">
+  <div class="wrap faq-layout">
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.faq.title') }}</h2>
+    </header>
+    <div class="faq-list">
+      {% for key in ('existing', 'delay', 'third', 'stop') %}
+      <details class="faq reveal" name="faq" style="--i: {{ loop.index0 }}"{% if loop.first %} open{% endif %}>
+        <summary>{{ t('landing.faq.' ~ key ~ '.q') }}<span class="faq-icon" aria-hidden="true">{{ icon('plus', 16) }}</span></summary>
+        <div class="faq-answer"><p>{{ t('landing.faq.' ~ key ~ '.a', product=config.PRODUCT_NAME) }}</p></div>
+      </details>
+      {% endfor %}
     </div>
   </div>
 </section>
