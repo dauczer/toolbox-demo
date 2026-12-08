@@ -1,29 +1,26 @@
 {% extends "base.html" %}
 {% from "components/brand.html" import brand %}
-{% block title %}{{ config.PRODUCT_NAME }} — {{ t('landing.hero.title') }}{% endblock %}
+{% block title %}{{ config.PRODUCT_NAME }} — {{ t('landing.title') }}{% endblock %}
 {% block body_class %}landing{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/landing.css">{% endblock %}
-{# Contenu provisoire : un fichier par section dans sections/, facile à réécrire. #}
+{% block scripts %}<script src="/static/js/landing.js" defer></script>{% endblock %}
+{#
+  Une section = un bloc = un fichier dans sections/.
+  Pour réécrire une section : modifier son fichier, ou surcharger son bloc dans un gabarit qui étend celui-ci.
+#}
 {% block body %}
-<header class="landing-nav">
-  <div class="wrap landing-nav-inner">
-    {{ brand('/') }}
-    <nav class="landing-links">
-      <a href="#how">{{ t('landing.nav.how') }}</a>
-      <a href="#tools">{{ t('landing.nav.tools') }}</a>
-      <a href="#security">{{ t('landing.nav.security') }}</a>
-    </nav>
-    <div class="spacer"></div>
-    {% include "components/lang_switch.html" %}
-    <a class="btn btn-primary btn-sm" href="/app/login">{{ t('landing.cta') }}</a>
-  </div>
-</header>
-<main>
-  {% include "landing/sections/hero.html" %}
-  {% include "landing/sections/problem.html" %}
-  {% include "landing/sections/how.html" %}
-  {% include "landing/sections/tools.html" %}
-  {% include "landing/sections/security.html" %}
+<a class="skip-link" href="#main">{{ t('landing.skip') }}</a>
+{% block nav %}{% include "landing/sections/nav.html" %}{% endblock %}
+<main id="main">
+  {% block hero %}{% include "landing/sections/hero.html" %}{% endblock %}
+  {% block problem %}{% include "landing/sections/problem.html" %}{% endblock %}
+  {% block stories %}{% include "landing/sections/stories.html" %}{% endblock %}
+  {% block automate %}{% include "landing/sections/automate.html" %}{% endblock %}
+  {% block offer %}{% include "landing/sections/offer.html" %}{% endblock %}
+  {% block how %}{% include "landing/sections/how.html" %}{% endblock %}
+  {% block security %}{% include "landing/sections/security.html" %}{% endblock %}
+  {% block faq %}{% include "landing/sections/faq.html" %}{% endblock %}
+  {% block final %}{% include "landing/sections/final.html" %}{% endblock %}
 </main>
-{% include "landing/sections/footer.html" %}
+{% block footer %}{% include "landing/sections/footer.html" %}{% endblock %}
 {% endblock %}

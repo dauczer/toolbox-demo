@@ -1,10 +1,11 @@
 """Environnement Jinja partagé (écrans + gabarits PDF) et helper de rendu."""
 import json
+import re
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 from app import config, i18n
 from app.core import clock, outbox
@@ -117,6 +118,11 @@ def icon(name: str, size: int = 18) -> Markup:
     )
 
 
+def emph(text: str) -> Markup:
+    """Met en valeur les mots entre astérisques d'un texte traduit : « vos *outils* » → <em>outils</em>."""
+    return Markup(re.sub(r"\*(.+?)\*", r"<em>\1</em>", str(escape(text))))
+
+
 def hue(value: str) -> int:
     """Teinte stable pour un identifiant (couleur des avatars)."""
     return sum(ord(c) * (i + 1) for i, c in enumerate(value or "")) % 360
@@ -151,7 +157,7 @@ env = Environment(
 env.globals.update(t=i18n.t, config=config, icon=icon, source_screens=SOURCE_SCREENS, email_icons=EMAIL_ICONS)
 env.filters.update(
     loc=i18n.localized, fmt_date=i18n.fmt_date, fmt_number=i18n.fmt_number, fmt_money=i18n.fmt_money,
-    hue=hue, initials=initials,
+    hue=hue, initials=initials, emph=emph,
 )
 
 templates = Jinja2Templates(env=env)

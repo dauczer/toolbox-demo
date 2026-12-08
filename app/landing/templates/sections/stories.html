@@ -1,0 +1,197 @@
+{# 3. Deux histoires : Collecte (demande → relance → reçu → validé) et Rapports (Excel → gabarit → PDF).
+   Les maquettes avancent pas à pas (static/js/landing.js) : data-states donne l'état d'un élément à chaque étape,
+   data-step-item marque l'étape courante, data-from allume un élément à partir d'une étape. #}
+{% set pct = 'landing.percent' %}
+<section class="section section-stories" id="tools">
+  <div class="wrap">
+    <header class="section-head section-head-center reveal">
+      <p class="kicker">{{ t('landing.stories.kicker') }}</p>
+      <h2 class="display">{{ t('landing.stories.title')|emph }}</h2>
+      <p class="section-lead">{{ t('landing.stories.lead') }}</p>
+    </header>
+
+    {# --- Collecte ----------------------------------------------------------------------------- #}
+    {% set cells = [
+      ('tp1', ['r', 'g', 'g', 'g']),
+      ('tp2', ['r', 'g', 'r', 'g']),
+      ('tp3', ['g', 'r', 'g', 'g']),
+      ('tp4', ['g', 'g', 'r', 'r']),
+    ] %}
+    {% set flow = {'r': 'r,o,o,b,g', 'g': 'g'} %}
+    <article class="story story-collect reveal" data-story data-steps="4" data-interval="2600" data-hold="4600" style="--tile-h: 168">
+      <div class="story-copy">
+        <p class="story-tag"><span class="story-tag-icon">{{ icon('inbox', 16) }}</span>{{ t('tools.collect.name') }}</p>
+        <h3 class="display">{{ t('landing.collect.title') }}</h3>
+        <p class="story-text">{{ t('landing.collect.text', product=config.PRODUCT_NAME) }}</p>
+        <ol class="story-steps" aria-label="{{ t('landing.stories.steps') }}">
+          {% for n in range(1, 5) %}
+          <li>
+            <button type="button" class="story-step" data-step-item="{{ n }}" data-goto="{{ n }}">
+              <span class="story-step-num">{{ n }}</span>
+              <span class="story-step-body">
+                <strong>{{ t('landing.collect.step' ~ n ~ '.title') }}</strong>
+                <small><span>{{ t('landing.collect.step' ~ n ~ '.text') }}</span></small>
+              </span>
+              <span class="story-step-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="story-visual">
+        <figure class="mock-window mock-collect" role="img" aria-label="{{ t('landing.mockup') }}">
+          <div class="mock-chrome" aria-hidden="true">
+            <span class="mock-lights"><i></i><i></i><i></i></span>
+            <span class="mock-url">{{ icon('lock', 11) }} {{ t('landing.mock.url') }}</span>
+          </div>
+          <div class="collect-mock" aria-hidden="true">
+            <div class="collect-head">
+              <span class="mock-tile-icon">{{ icon('inbox', 16) }}</span>
+              <span class="collect-title"><strong>{{ t('landing.collect.mock.title') }}</strong><small>{{ t('tools.collect.name') }}</small></span>
+              <span class="collect-score">
+                <strong data-values="{{ t(pct, n=63) }},{{ t(pct, n=63) }},{{ t(pct, n=63) }},{{ t(pct, n=63) }},{{ t(pct, n=100) }}">{{ t(pct, n=100) }}</strong>
+                <small>{{ t('landing.collect.mock.compliant') }}</small>
+              </span>
+            </div>
+            <div class="collect-bar">
+              {% for tp, docs in cells %}{% for state in docs %}<i data-states="{{ flow[state] }}" style="--d: {{ loop.index0 * 60 + loop.revindex0 * 30 }}ms"></i>{% endfor %}{% endfor %}
+            </div>
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('landing.collect.mock.company') }}</th>
+                  {% for n in range(1, 5) %}<th scope="col">{{ t('landing.collect.mock.doc' ~ n) }}</th>{% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for tp, docs in cells %}
+                {% set row = loop.index0 %}
+                <tr>
+                  <th scope="row"><span class="matrix-company"><span class="avatar avatar-sm avatar-square" style="--av-h: {{ t('landing.collect.mock.' ~ tp)|hue }}">{{ t('landing.collect.mock.' ~ tp)[:2]|upper }}</span>{{ t('landing.collect.mock.' ~ tp) }}</span></th>
+                  {% for state in docs %}
+                  {% set states = 'r,o,p,b,g' if (tp == 'tp2' and state == 'r') else flow[state] %}
+                  <td><span class="cell" data-states="{{ states }}" style="--d: {{ (row * 4 + loop.index0) * 70 }}ms"></span></td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div class="collect-legend">
+              <span class="pill pill-missing">{{ t('landing.collect.mock.missing') }}</span>
+              <span class="pill pill-pending">{{ t('landing.collect.mock.requested') }}</span>
+              <span class="pill pill-info">{{ t('landing.collect.mock.received') }}</span>
+              <span class="pill pill-valid">{{ t('landing.collect.mock.valid') }}</span>
+            </div>
+          </div>
+        </figure>
+        <div class="story-events" aria-hidden="true">
+          {% for n, icon_name, tone in ((0, 'alert', 'danger'), (1, 'send', 'info'), (2, 'bell', 'warn'), (3, 'inbox', 'info'), (4, 'check', 'ok')) %}
+          <p class="story-event" data-step-item="{{ n }}"><span class="float-icon tone-{{ tone }}">{{ icon(icon_name, 15) }}</span>{{ t('landing.collect.event' ~ n) }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+
+    {# --- Rapports ----------------------------------------------------------------------------- #}
+    {% set sites = [('site1', 'Lyon', 82, 1240), ('site2', 'Grenoble', 64, 2180), ('site3', 'Annecy', 41, 860), ('site4', 'Lyon', 23, 1530)] %}
+    <article class="story story-reports story-flip reveal" data-story data-steps="3" data-interval="2600" data-hold="5200" style="--tile-h: 266">
+      <div class="story-copy">
+        <p class="story-tag"><span class="story-tag-icon">{{ icon('file-text', 16) }}</span>{{ t('tools.reports.name') }}</p>
+        <h3 class="display">{{ t('landing.reports.title') }}</h3>
+        <p class="story-text">{{ t('landing.reports.text', product=config.PRODUCT_NAME) }}</p>
+        <ol class="story-steps" aria-label="{{ t('landing.stories.steps') }}">
+          {% for n in range(1, 4) %}
+          <li>
+            <button type="button" class="story-step" data-step-item="{{ n }}" data-goto="{{ n }}">
+              <span class="story-step-num">{{ n }}</span>
+              <span class="story-step-body">
+                <strong>{{ t('landing.reports.step' ~ n ~ '.title') }}</strong>
+                <small><span>{{ t('landing.reports.step' ~ n ~ '.text') }}</span></small>
+              </span>
+              <span class="story-step-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="story-visual">
+        <div class="pipeline" role="img" aria-label="{{ t('landing.mockup') }}">
+          <div class="pipe-panel pipe-sheet" data-from="1" aria-hidden="true">
+            <p class="pipe-label"><span class="file-badge">{{ icon('table', 12) }}</span>{{ t('landing.reports.mock.file') }}</p>
+            <table class="mini-sheet">
+              <thead>
+                <tr>
+                  <th>{{ t('landing.reports.mock.col_site') }}</th>
+                  <th>{{ t('landing.reports.mock.col_city') }}</th>
+                  <th>{{ t('landing.reports.mock.col_progress') }}</th>
+                  <th>{{ t('landing.reports.mock.col_budget') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for key, city, progress, budget in sites %}
+                <tr style="--r: {{ loop.index0 }}">
+                  <td>{{ t('landing.reports.mock.' ~ key) }}</td>
+                  <td>{{ city }}</td>
+                  <td>{{ t(pct, n=progress) }}</td>
+                  <td>{{ t('landing.kilo_euros', n=budget|fmt_number) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <span class="pipe-arrow" data-from="1" aria-hidden="true">{{ icon('arrow-right', 16) }}</span>
+
+          <div class="pipe-panel pipe-template" data-from="2" aria-hidden="true">
+            <p class="pipe-label"><span class="file-badge file-badge-tpl">{{ icon('palette', 12) }}</span>{{ t('landing.reports.mock.template') }} · {{ t('landing.reports.mock.template_name') }}</p>
+            <div class="tpl-row">
+              <span>{{ t('landing.reports.mock.logo') }}</span>
+              <span class="tpl-logo"><b>AB</b>{{ config.COMPANY_NAME }}</span>
+            </div>
+            <div class="tpl-row">
+              <span>{{ t('landing.reports.mock.color') }}</span>
+              <span class="tpl-swatches">
+                {% for color in ('#334155', '#1d4ed8', '#15803d', '#c2410c', '#6d28d9') %}
+                <i style="--c: {{ color }}" {% if color == '#334155' %}data-states="on,on,off"{% elif color == '#c2410c' %}data-states="off,off,on"{% endif %}></i>
+                {% endfor %}
+              </span>
+            </div>
+            <div class="tpl-row">
+              <span>{{ t('landing.reports.mock.font') }}</span>
+              <span class="tpl-fonts"><b class="f-inter">Aa</b><b class="f-serif">Aa</b><b class="f-grotesk" data-states="off,off,on">Aa</b></span>
+            </div>
+          </div>
+
+          <span class="pipe-arrow" data-from="3" aria-hidden="true">{{ icon('arrow-right', 16) }}</span>
+
+          <div class="pipe-panel pipe-pdf" data-from="3" aria-hidden="true">
+            <div class="pdf-page">
+              <div class="pdf-head"><b>AB</b><span>{{ config.COMPANY_NAME }}</span></div>
+              <p class="pdf-title">{{ t('landing.reports.mock.pdf_title') }}</p>
+              <p class="pdf-sub">{{ t('landing.reports.mock.pdf_sub') }}</p>
+              <div class="pdf-kpis">
+                <span><small>{{ t('landing.reports.mock.kpi_budget') }}</small><b>{{ t('landing.kilo_euros', n=5810|fmt_number) }}</b></span>
+                <span><small>{{ t('landing.reports.mock.kpi_spent') }}</small><b>{{ t('landing.kilo_euros', n=3270|fmt_number) }}</b></span>
+                <span><small>{{ t('landing.reports.mock.kpi_progress') }}</small><b>{{ t(pct, n=53) }}</b></span>
+              </div>
+              <div class="pdf-bars">
+                {% for key, city, progress, budget in sites %}
+                <span><small>{{ t('landing.reports.mock.' ~ key) }}</small><i style="--w: {{ progress }}%; --b: {{ loop.index0 }}"></i></span>
+                {% endfor %}
+              </div>
+              <div class="pdf-table">
+                {% for key, city, progress, budget in sites %}
+                <span><small>{{ t('landing.reports.mock.' ~ key) }}</small><small>{{ city }}</small><small>{{ t('landing.kilo_euros', n=budget|fmt_number) }}</small></span>
+                {% endfor %}
+              </div>
+              <div class="pdf-lines"><i></i><i></i></div>
+            </div>
+            <p class="pdf-ready"><span class="float-icon tone-ok">{{ icon('check', 13) }}</span><span><strong>{{ t('landing.reports.mock.ready') }}</strong><small>{{ t('landing.reports.mock.pages') }}</small></span></p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

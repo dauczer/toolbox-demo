@@ -1,18 +1,56 @@
+{# 2. Le problème : trois corvées, chacune avec une petite vignette et un chiffre donné en exemple. #}
 <section class="section" id="problem">
   <div class="wrap">
-    <div class="section-head reveal">
+    <header class="section-head reveal">
       <p class="kicker">{{ t('landing.problem.kicker') }}</p>
-      <h2>{{ t('landing.problem.title') }}</h2>
-      <p>{{ t('landing.problem.lead') }}</p>
-    </div>
-    <div class="cards cards-4">
-      {% for key, icon_name in (('scattered', 'grid'), ('excel', 'table'), ('it', 'send'), ('saas', 'layers')) %}
-      <article class="card reveal" style="--i: {{ loop.index0 }}">
-        <span class="card-icon">{{ icon(icon_name, 20) }}</span>
-        <h3>{{ t('landing.problem.' ~ key ~ '.title') }}</h3>
-        <p>{{ t('landing.problem.' ~ key ~ '.text') }}</p>
+      <h2 class="display">{{ t('landing.problem.title')|emph }}</h2>
+      <p class="section-lead">{{ t('landing.problem.lead') }}</p>
+    </header>
+
+    <div class="pain-grid">
+      <article class="pain reveal" style="--i: 0">
+        <div class="pain-visual pain-mails" aria-hidden="true">
+          {% for n in (1, 2, 3) %}
+          <div class="pain-mail" style="--i: {{ loop.index0 }}">
+            <span class="pain-mail-icon">{{ icon('mail', 13) }}</span>
+            <span class="pain-mail-lines"><strong>{{ t('landing.problem.remind.mail' ~ n) }}</strong><i></i></span>
+          </div>
+          {% endfor %}
+          <span class="pain-badge">{{ icon('bell', 12) }} {{ t('landing.problem.remind.badge') }}</span>
+        </div>
+        <h3>{{ t('landing.problem.remind.title') }}</h3>
+        <p>{{ t('landing.problem.remind.text') }}</p>
+        <p class="pain-figure"><span class="chip chip-soon">{{ t('landing.problem.example') }}</span><span>{{ t('landing.problem.remind.figure') }}</span></p>
       </article>
-      {% endfor %}
+
+      <article class="pain reveal" style="--i: 1">
+        <div class="pain-visual pain-sheet" aria-hidden="true">
+          <div class="sheet">
+            {% for row in range(6) %}
+            <div class="sheet-row{{ ' sheet-head' if loop.first }}">
+              {% for col in range(4) %}<i></i>{% endfor %}
+            </div>
+            {% endfor %}
+            <span class="sheet-select"></span>
+          </div>
+          <span class="pain-keys"><kbd>Ctrl</kbd><kbd>C</kbd><span>→</span><kbd>Ctrl</kbd><kbd>V</kbd></span>
+        </div>
+        <h3>{{ t('landing.problem.report.title') }}</h3>
+        <p>{{ t('landing.problem.report.text') }}</p>
+        <p class="pain-figure"><span class="chip chip-soon">{{ t('landing.problem.example') }}</span><span>{{ t('landing.problem.report.figure') }}</span></p>
+      </article>
+
+      <article class="pain reveal" style="--i: 2">
+        <div class="pain-visual pain-files" aria-hidden="true">
+          {% for n in (1, 2, 3, 4) %}
+          <span class="pain-file" style="--i: {{ loop.index0 }}">{{ icon('table', 13) }} {{ t('landing.problem.files.f' ~ n) }}</span>
+          {% endfor %}
+        </div>
+        <h3>{{ t('landing.problem.files.title') }}</h3>
+        <p>{{ t('landing.problem.files.text') }}</p>
+        <p class="pain-figure"><span class="chip chip-soon">{{ t('landing.problem.example') }}</span><span>{{ t('landing.problem.files.figure') }}</span></p>
+      </article>
     </div>
+    <p class="pain-note reveal">{{ t('landing.problem.note') }}</p>
   </div>
 </section>

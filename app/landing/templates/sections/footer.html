@@ -1,8 +1,9 @@
 <footer class="landing-footer">
   <div class="wrap landing-footer-inner">
-    <span class="brand"><span class="brand-mark">{{ icon("toolbox", 18) }}</span>{{ config.PRODUCT_NAME }}</span>
+    <span class="brand"><span class="brand-mark">{{ icon('toolbox', 16) }}</span>{{ config.PRODUCT_NAME }}</span>
     <span class="muted">{{ t('landing.footer.tagline') }}</span>
-    <div class="spacer"></div>
-    <span class="muted">{{ t('landing.footer.contact') }} : {{ config.CONTACT_EMAIL }}</span>
+    <span class="spacer"></span>
+    <span class="muted small">{{ t('landing.footer.fictional', company=config.COMPANY_NAME) }}</span>
+    {% include "components/lang_switch.html" %}
   </div>
 </footer>

@@ -1,0 +1,17 @@
+{# 8. FAQ : accordéons natifs (<details>), utilisables au clavier sans script. #}
+<section class="section" id="faq">
+  <div class="wrap faq-layout">
+    <header class="section-head reveal">
+      <p class="kicker">{{ t('landing.faq.kicker') }}</p>
+      <h2 class="display">{{ t('landing.faq.title')|emph }}</h2>
+    </header>
+    <div class="faq-list">
+      {% for key in ('existing', 'delay', 'data', 'it', 'third', 'stop') %}
+      <details class="faq reveal" style="--i: {{ loop.index0 }}"{% if loop.first %} open{% endif %}>
+        <summary>{{ t('landing.faq.' ~ key ~ '.q') }}<span class="faq-icon" aria-hidden="true">{{ icon('plus', 16) }}</span></summary>
+        <div class="faq-answer"><p>{{ t('landing.faq.' ~ key ~ '.a', product=config.PRODUCT_NAME) }}</p></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
