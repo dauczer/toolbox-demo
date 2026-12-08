@@ -37,19 +37,23 @@ La connexion est simulée : aucun e-mail n'est envoyé. Sur `/app/login`, trois 
 | `karim.benali@acme.example` | Conducteur de travaux | Gestionnaire de la collecte, éditeur des rapports |
 | `julie.robert@acme.example` | Assistante administrative | Valide les documents reçus, lit les rapports |
 
-Dans l'en-tête : **« Voir en tant que »** change de compte sans repasser par le login, **« Avancer de 30 jours »** fait avancer l'horloge de la démo (relances, expirations), l'icône enveloppe ouvre la **boîte d'envoi simulée**. Le menu utilisateur contient **« Réinitialiser la démo »** : l'état repart des fichiers de `data/`.
+Dans l'en-tête : **« Retour au site »** ramène à la landing, le menu du compte permet de **changer de compte** sans repasser par le login.
+
+Le bouton **« Guide de la démo »** (en bas à droite) liste les 9 étapes du scénario : chaque « Y aller » ouvre le bon écran avec le bon compte, les étapes se cochent toutes seules. On y trouve aussi **« Avancer de 30 jours »** (horloge de la démo : relances, expirations), **« Revoir la visite guidée »** (bulles qui présentent chaque écran à la première visite) et **« Réinitialiser la démo »** (l'état repart des fichiers de `data/`).
+
+Les e-mails simulés de la collecte sont dans **Collecte → « E-mails envoyés »**.
 
 ## Scénario de démo (§17 de la spec)
 
 1. **Landing** (`/`) → « Voir la démo ».
 2. **Karim** (gestionnaire de la collecte) : tableau de bord, 2 sous-traitants en rouge. Il ouvre la fiche de « Bati-Sud » : l'attestation URSSAF manque, les relances sont déjà parties.
 3. « Ouvrir le portail du tiers » : nouvel onglet, page aux couleurs d'Acme, sans connexion. Déposer l'attestation (un PDF d'exemple est proposé sur la page).
-4. Retour : le document est « à valider ». « Voir en tant que » **Julie** (valideuse) le valide → Bati-Sud passe au vert.
-5. « Avancer de 30 jours » : des pastilles passent à l'orange, la boîte d'envoi montre les relances automatiques.
+4. Retour : le document est « à valider ». Passer sur le compte de **Julie** (valideuse), qui le valide → Bati-Sud passe au vert.
+5. « Avancer de 30 jours » (guide de la démo) : des pastilles passent à l'orange, « E-mails envoyés » montre les relances automatiques.
 6. **Rapports** (Karim, éditeur) : « Personnaliser » le rapport d'activité (logo, couleur, police, sections) avec l'aperçu en direct, puis télécharger le PDF. Déposer le fichier Excel d'exemple dans « Synthèse de chantiers ».
-7. « Voir en tant que » **Claire** (superadmin) : Administration → donner la collecte en « Gestionnaire » au groupe Administratif → revenir sur Julie : ses droits ont changé.
+7. Passer sur le compte de **Claire** (superadmin) : Administration → donner la collecte en « Gestionnaire » au groupe Administratif → revenir sur Julie : ses droits ont changé.
 8. Ouvrir une popup **« Source des données »** : « chez vous, ce serait votre comptabilité, votre stockage, votre compte Google ou Microsoft ».
-9. Passer en **anglais** avec le switch FR / EN (ou `?lang=en`). Les PDF et les e-mails suivent la langue.
+9. Passer en **anglais** avec le lien de langue de l'en-tête (ou `?lang=en`). Les PDF et les e-mails suivent la langue.
 
 ## Organisation du code
 
@@ -67,7 +71,7 @@ app/
 │   ├── outbox.py      # boîte d'envoi simulée
 │   └── datasources.py # lecture CSV / Excel, contenu des popups « Source »
 ├── landing/           # site de présentation → / (une section = un fichier)
-├── portal/            # login, portail, administration, boîte d'envoi → /app
+├── portal/            # login, portail, administration, guide de la démo → /app
 ├── public/            # page de dépôt des tiers, sans connexion → /p/<token>
 ├── tools/
 │   ├── registry.py    # liste des outils (actifs et « bientôt »)
