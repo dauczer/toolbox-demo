@@ -48,9 +48,9 @@ def test_t_formats_in_current_language():
 def test_lang_param_sets_cookie_and_translates(client):
     response = client.get("/?lang=en")
     assert response.cookies.get("lang") == "en"
-    assert "See the demo" in response.text
-    assert "See the demo" in client.get("/").text  # le cookie prend le relais
-    assert "Voir la démo" in client.get("/?lang=fr").text
+    assert "Try the demo" in response.text
+    assert "Try the demo" in client.get("/").text  # le cookie prend le relais
+    assert "Essayer la démo" in client.get("/?lang=fr").text
 
 
 def test_every_literal_key_used_in_templates_exists():
