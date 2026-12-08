@@ -1,0 +1,8 @@
+{# Réponse HTMX après une validation depuis la file : la carte disparaît, le compteur et l'état vide suivent. #}
+<span id="review-count" class="badge badge-brand review-count pop" hx-swap-oob="true">{{ left }}</span>
+{% if not left %}
+<div class="panel review-done fade-in" id="review-done" hx-swap-oob="true">
+  {% from "components/empty_state.html" import empty_state %}
+  {{ empty_state(t('collect.review.done_title'), t('collect.review.done_text'), art='check') }}
+</div>
+{% endif %}

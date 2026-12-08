@@ -33,6 +33,11 @@ SOURCE_SCREENS: dict[str, list[dict]] = {
         {"id": "entra", "icon": "shield"},
         {"id": "ldap", "icon": "server"},
     ],
+    "collect": [
+        {"id": "instance_storage", "icon": "server"},
+        {"id": "company_email", "icon": "mail"},
+        {"id": "accounting_import", "icon": "table"},
+    ],
     "reports": [
         {"id": "sql", "icon": "database"},
         {"id": "warehouse", "icon": "layers"},

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "structural",
+    "name": {
+      "fr": "Sous-traitant gros œuvre",
+      "en": "Structural subcontractor"
+    },
+    "document_type_ids": [
+      "urssaf",
+      "kbis",
+      "decennale",
+      "rib",
+      "foreign_workers"
+    ]
+  },
+  {
+    "id": "finishing",
+    "name": {
+      "fr": "Sous-traitant second œuvre",
+      "en": "Finishing subcontractor"
+    },
+    "document_type_ids": [
+      "urssaf",
+      "kbis",
+      "decennale",
+      "rib"
+    ]
+  },
+  {
+    "id": "temp_agency",
+    "name": {
+      "fr": "Agence d'intérim",
+      "en": "Temp agency"
+    },
+    "document_type_ids": [
+      "urssaf",
+      "kbis",
+      "rib",
+      "foreign_workers"
+    ]
+  },
+  {
+    "id": "supplier",
+    "name": {
+      "fr": "Fournisseur",
+      "en": "Supplier"
+    },
+    "document_type_ids": [
+      "kbis",
+      "rib"
+    ]
+  }
+]

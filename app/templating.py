@@ -197,7 +197,7 @@ def mark_outbox_seen(request: Request) -> None:
 def render_email(email: dict) -> Markup:
     """HTML d'un e-mail de la boîte d'envoi, rendu dans la langue courante."""
     html = env.get_template(email["template"]).render(
-        lang=i18n.get_lang(), identity=store.identity, email=email, **email["context"]
+        lang=i18n.get_lang(), identity=store.identity, email=email, store=store, **email["context"]
     )
     return Markup(html)
 

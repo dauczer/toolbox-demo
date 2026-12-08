@@ -2,6 +2,30 @@
   {
     "subject_type": "group",
     "subject_id": "direction",
+    "tool_id": "collect",
+    "role": "manager"
+  },
+  {
+    "subject_type": "group",
+    "subject_id": "administratif",
+    "tool_id": "collect",
+    "role": "reviewer"
+  },
+  {
+    "subject_type": "group",
+    "subject_id": "travaux",
+    "tool_id": "collect",
+    "role": "viewer"
+  },
+  {
+    "subject_type": "group",
+    "subject_id": "finance",
+    "tool_id": "collect",
+    "role": "viewer"
+  },
+  {
+    "subject_type": "group",
+    "subject_id": "direction",
     "tool_id": "reports",
     "role": "editor"
   },

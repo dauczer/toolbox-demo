@@ -33,3 +33,16 @@ def advance(days: int) -> list[date]:
     start = today()
     store.clock_offset += days
     return [start + timedelta(days=i) for i in range(1, days + 1)]
+
+
+def shift_month(day: date, months: int) -> date:
+    """Premier jour du mois décalé de `months` mois."""
+    index = day.year * 12 + day.month - 1 + months
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def add_months(day: date, months: int) -> date:
+    """Même jour, `months` mois plus tard (ramené au dernier jour du mois si besoin)."""
+    first = shift_month(day, months)
+    following = shift_month(day, months + 1)
+    return first.replace(day=min(day.day, (following - timedelta(days=1)).day))

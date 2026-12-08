@@ -29,9 +29,20 @@ def get_lang() -> str:
     return _current_lang.get()
 
 
+def _is_one(n, lang: str) -> bool:
+    return n in (0, 1) if lang == "fr" else n == 1
+
+
 def t(key: str, **kwargs) -> str:
-    """Traduit `key` dans la langue courante. Clé manquante : on affiche la clé."""
-    text = TRANSLATIONS[get_lang()].get(key)
+    """Traduit `key` dans la langue courante. Clé manquante : on affiche la clé.
+
+    Pluriel : avec un paramètre `n` qui vaut 1 (0 ou 1 en français), la clé `<key>_one` est
+    préférée si elle existe."""
+    lang = get_lang()
+    n = kwargs.get("n")
+    if isinstance(n, int) and _is_one(n, lang) and f"{key}_one" in TRANSLATIONS[lang]:
+        key = f"{key}_one"
+    text = TRANSLATIONS[lang].get(key)
     if text is None:
         logger.warning("i18n: clé manquante '%s' (%s)", key, get_lang())
         return key

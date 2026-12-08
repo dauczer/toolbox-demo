@@ -89,6 +89,20 @@ def assigned_role(assignments: list[dict], subject_type: str, subject_id: str, t
     return None
 
 
+def users_with_role(state, tool_id: str, min_role: str, include_superadmins: bool = False) -> list[dict]:
+    """Personnes qui ont au moins `min_role` sur l'outil, hors superadmins (sauf demande).
+    `state` : l'état en mémoire (passé explicitement, car appelé pendant son chargement)."""
+    tool = get_tool(tool_id)
+    people = []
+    for user in state.users:
+        if user.get("is_superadmin") and not include_superadmins:
+            continue
+        access = effective_access(user, tool_id, tool.roles, state.groups, state.assignments, config.ASSIGNMENT_MODE)
+        if has_role(access, tool.roles, min_role):
+            people.append(user)
+    return people
+
+
 # --- branchement sur l'état courant ----------------------------------------
 
 def access_for(user: dict, tool: Tool) -> Access | None:

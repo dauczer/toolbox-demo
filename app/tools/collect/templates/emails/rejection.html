@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}
+{% block content %}
+<p style="margin:0 0 14px;">{{ t('collect.email.hello', name=contact) }}</p>
+{% for d in store.doc_types if d.id == doc %}
+<p style="margin:0 0 14px;">{{ t('collect.email.rejection.intro', doc=d.name|loc) }}</p>
+{% endfor %}
+<p style="margin:0 0 18px;padding:12px 14px;background:#fde9e7;border-radius:10px;color:#a92a21;font-size:14px;"><strong>{{ t('collect.email.rejection.reason') }}</strong> {{ reason }}</p>
+<p style="margin:0 0 22px;"><a href="{{ link }}" target="_blank" style="display:inline-block;background:{{ identity.color }};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">{{ t('collect.email.cta_again') }}</a></p>
+<p style="margin:0;font-size:13px;color:#6d655a;">{{ t('collect.email.thanks') }}</p>
+{% endblock %}

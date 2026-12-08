@@ -9,11 +9,13 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app import config, i18n
 from app.core.auth import LoginRequired
+from app.core.store import store
 from app.landing.routes import router as landing_router
 from app.portal.routes import router as portal_router
 from app.templating import is_htmx, render
 from app.tools.registry import ACTIVE_TOOLS
 
+store.reset()  # charge les données de démo en mémoire
 app = FastAPI(title=config.PRODUCT_NAME, docs_url=None, redoc_url=None)
 
 

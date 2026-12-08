@@ -12,6 +12,8 @@ COMPANY_NAME = "Acme Bâtiment"
 COMPANY_CITY = "Lyon"
 ALLOWED_DOMAIN = "acme.example"
 CONTACT_EMAIL = "contact@toolbox.example"
+# Adresse publique de l'application, pour les liens des e-mails (vide en démo : liens relatifs)
+BASE_URL = os.getenv("TOOLBOX_BASE_URL", "").rstrip("/")
 SENDER_EMAIL = "documents@acme.example"  # adresse d'envoi des e-mails aux tiers
 
 # groups | individual | both — choix par client (voir SPEC §6)

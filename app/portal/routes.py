@@ -9,7 +9,7 @@ from app.core import auth, clock, outbox, permissions
 from app.core.store import store
 from app.i18n import t
 from app.templating import flash, mark_outbox_seen, outbox_seen_id, render, render_email, toast
-from app.tools.registry import ACTIVE_TOOLS, get_tool, run_daily_jobs
+from app.tools.registry import ACTIVE_TOOLS, get_tool, portal_activity, run_daily_jobs
 
 router = APIRouter()
 
@@ -126,7 +126,8 @@ def outbox_email(request: Request, email_id: int, _=Depends(auth.require_user)):
 
 @router.get("")
 def home(request: Request, user: dict = Depends(auth.require_user)):
-    return render(request, "portal/home.html")
+    activity = portal_activity(store, user, permissions.user_accesses(user), clock.today())
+    return render(request, "portal/home.html", activity=activity)
 
 
 # --- administration ----------------------------------------------------------

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "urssaf",
+    "name": {
+      "fr": "Attestation de vigilance URSSAF",
+      "en": "URSSAF compliance certificate"
+    },
+    "short": {
+      "fr": "URSSAF",
+      "en": "URSSAF"
+    },
+    "validity_months": 6,
+    "formats": [
+      "pdf",
+      "jpg",
+      "png"
+    ]
+  },
+  {
+    "id": "kbis",
+    "name": {
+      "fr": "Extrait Kbis",
+      "en": "Company registration extract (Kbis)"
+    },
+    "short": {
+      "fr": "Kbis",
+      "en": "Kbis"
+    },
+    "validity_months": 3,
+    "formats": [
+      "pdf",
+      "jpg",
+      "png"
+    ]
+  },
+  {
+    "id": "decennale",
+    "name": {
+      "fr": "Attestation d'assurance décennale",
+      "en": "Ten-year liability insurance certificate"
+    },
+    "short": {
+      "fr": "Décennale",
+      "en": "Liability"
+    },
+    "validity_months": 12,
+    "formats": [
+      "pdf",
+      "jpg",
+      "png"
+    ]
+  },
+  {
+    "id": "rib",
+    "name": {
+      "fr": "RIB",
+      "en": "Bank details (RIB)"
+    },
+    "short": {
+      "fr": "RIB",
+      "en": "Bank"
+    },
+    "validity_months": null,
+    "formats": [
+      "pdf",
+      "jpg",
+      "png"
+    ]
+  },
+  {
+    "id": "foreign_workers",
+    "name": {
+      "fr": "Liste des salariés étrangers",
+      "en": "List of foreign employees"
+    },
+    "short": {
+      "fr": "Salariés étr.",
+      "en": "Foreign staff"
+    },
+    "validity_months": 6,
+    "formats": [
+      "pdf",
+      "jpg",
+      "png"
+    ]
+  }
+]

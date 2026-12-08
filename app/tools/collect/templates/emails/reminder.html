@@ -1,0 +1,21 @@
+{% extends "emails/_layout.html" %}
+{% block content %}
+<p style="margin:0 0 14px;">{{ t('collect.email.hello', name=contact) }}</p>
+<p style="margin:0 0 14px;">{{ t('collect.email.' ~ reminder_kind ~ '.intro', company=identity.logo_text) }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border:1px solid #ece7df;border-radius:10px;">
+  {% for line in lines %}
+  {% for d in store.doc_types if d.id == line.doc %}
+  <tr>
+    <td style="padding:10px 14px;{% if not loop.last %}border-bottom:1px solid #f1ede6;{% endif %}font-size:14px;font-weight:600;">{{ d.name|loc }}</td>
+    <td style="padding:10px 14px;{% if not loop.last %}border-bottom:1px solid #f1ede6;{% endif %}font-size:13px;color:{{ '#a92a21' if line.state in ('missing', 'expired', 'rejected') else '#8a5300' }};text-align:right;white-space:nowrap;">
+      {% if line.state in ('expiring', 'valid') and line.expires_on %}{{ t('collect.email.line.expiring', date=line.expires_on|fmt_date('d MMMM y')) }}
+      {% elif line.state == 'expired' and line.expires_on %}{{ t('collect.email.line.expired', date=line.expires_on|fmt_date('d MMMM y')) }}
+      {% else %}{{ t('collect.email.line.' ~ line.state) }}{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  {% endfor %}
+</table>
+<p style="margin:0 0 22px;"><a href="{{ link }}" target="_blank" style="display:inline-block;background:{{ identity.color }};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">{{ t('collect.email.cta') }}</a></p>
+<p style="margin:0;font-size:13px;color:#6d655a;">{{ t('collect.email.thanks') }}</p>
+{% endblock %}

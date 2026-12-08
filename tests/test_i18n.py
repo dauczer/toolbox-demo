@@ -66,3 +66,14 @@ def test_every_literal_key_used_in_templates_exists():
             if key not in i18n.TRANSLATIONS["fr"]:
                 missing.add(f"{path.relative_to(APP_DIR)}: {key}")
     assert not missing, sorted(missing)
+
+
+def test_singular_form_is_used_for_one():
+    from app.i18n import set_lang, t
+
+    set_lang("fr")
+    assert t("collect.email.reminder.subject", n=1) == "Rappel : un document à nous transmettre"
+    assert t("collect.email.reminder.subject", n=3) == "Rappel : 3 documents à nous transmettre"
+    set_lang("en")
+    assert t("admin.members", n=0) == "0 members"
+    assert t("admin.members", n=1) == "1 member"

@@ -1,0 +1,196 @@
+{% extends "app_base.html" %}
+{% from "components/modal.html" import modal %}
+{% block page_title %}{{ t('collect.settings.title') }}{% endblock %}
+
+{% macro tp_form(tp=None) %}
+{% set key = 'tp-' ~ (tp.id if tp else 'new') %}
+{% set f = form if open_modal == key else {} %}
+<form method="post" action="/app/collect/settings/third-parties{{ '/' ~ tp.id if tp }}" class="stack">
+  {% if form_error and open_modal == key %}<p class="form-error" role="alert">{{ icon('alert', 15) }} {{ form_error }}</p>{% endif %}
+  <label class="field"><span class="field-label">{{ t('collect.tp.name') }}</span>
+    <input type="text" name="name" required value="{{ f.name if f else (tp.name if tp else '') }}" {% if not tp %}autofocus{% endif %}></label>
+  <div class="grid-2">
+    <label class="field"><span class="field-label">{{ t('collect.siret') }}</span>
+      <input type="text" name="siret" required inputmode="numeric" placeholder="14 chiffres" value="{{ f.siret if f else (tp.siret if tp else '') }}"></label>
+    <label class="field"><span class="field-label">{{ t('collect.tp.city') }}</span>
+      <input type="text" name="city" value="{{ f.city if f else (tp.city if tp else '') }}"></label>
+  </div>
+  <div class="grid-2">
+    <label class="field"><span class="field-label">{{ t('collect.tp.contact_name') }}</span>
+      <input type="text" name="contact_name" required value="{{ f.contact_name if f else (tp.contact.name if tp else '') }}"></label>
+    <label class="field"><span class="field-label">{{ t('collect.tp.contact_email') }}</span>
+      <input type="email" name="contact_email" required value="{{ f.contact_email if f else (tp.contact.email if tp else '') }}"></label>
+  </div>
+  <label class="field"><span class="field-label">{{ t('collect.tp.profile') }}</span>
+    <select name="profile_id">
+      {% for profile in profiles %}
+      <option value="{{ profile.id }}" {% if (f.profile_id if f else (tp.profile_id if tp else '')) == profile.id %}selected{% endif %}>{{ profile.name|loc }}</option>
+      {% endfor %}
+    </select></label>
+  {% if not tp %}<p class="field-hint">{{ icon('send', 13) }} {{ t('collect.tp.invite_hint') if rules.invitation else t('collect.tp.no_invite_hint') }}</p>{% endif %}
+  <div class="modal-actions"><button type="submit" class="btn btn-primary">{{ t('collect.tp.add_submit') if not tp else t('common.save') }}</button></div>
+</form>
+{% endmacro %}
+
+{% macro type_form(doc_type=None) %}
+{% set key = 'type-' ~ (doc_type.id if doc_type else 'new') %}
+{% set f = form if open_modal == key else {} %}
+<form method="post" action="/app/collect/settings/types{{ '/' ~ doc_type.id if doc_type }}" class="stack">
+  {% if form_error and open_modal == key %}<p class="form-error" role="alert">{{ icon('alert', 15) }} {{ form_error }}</p>{% endif %}
+  <label class="field"><span class="field-label">{{ t('collect.type.name_fr') }}</span>
+    <input type="text" name="name_fr" required value="{{ f.name_fr if f else (doc_type.name.fr if doc_type else '') }}"></label>
+  <label class="field"><span class="field-label">{{ t('collect.type.name_en') }}</span>
+    <input type="text" name="name_en" required value="{{ f.name_en if f else (doc_type.name.en if doc_type else '') }}"></label>
+  <label class="field"><span class="field-label">{{ t('collect.type.validity') }}</span>
+    <input type="number" name="validity_months" min="1" max="60" placeholder="{{ t('collect.type.permanent_placeholder') }}"
+           value="{{ f.validity_months if f else (doc_type.validity_months if doc_type and doc_type.validity_months else '') }}">
+    <span class="field-hint">{{ t('collect.type.validity_hint') }}</span></label>
+  <div class="modal-actions"><button type="submit" class="btn btn-primary">{{ t('common.save') }}</button></div>
+</form>
+{% endmacro %}
+
+{% block content %}
+<a class="back-link" href="/app/collect">{{ icon('arrow-left', 14) }} {{ t('collect.back') }}</a>
+<div class="page-head">
+  <div>
+    <span class="page-icon" style="--tile-h: 168">{{ icon('settings', 24) }}</span>
+    <h1>{{ t('collect.settings.title') }}</h1>
+    <p>{{ t('collect.settings.subtitle') }}</p>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="{{ t('collect.settings.title') }}">
+  {% for name in tabs %}
+  <a href="/app/collect/settings?tab={{ name }}" {% if tab == name %}aria-current="page"{% endif %}>{{ icon({'third-parties': 'building', 'types': 'file-text', 'profiles': 'list-check', 'rules': 'bell'}[name], 15) }} {{ t('collect.settings.tab.' ~ name) }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab == 'third-parties' %}
+<section class="panel panel-flush fade-in">
+  <div class="panel-head">
+    <h2>{{ t('collect.settings.tab.third-parties') }} <span class="chip">{{ third_parties|length }}</span></h2>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-primary" @click="$dispatch('open-modal', {value: 'tp-new'})">{{ icon('plus', 15) }} {{ t('collect.tp.add') }}</button>
+  </div>
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>{{ t('collect.tp.name') }}</th><th>{{ t('collect.tp.profile') }}</th><th>{{ t('collect.tp.contact') }}</th><th>{{ t('collect.tp.state') }}</th><th class="right">{{ t('collect.actions') }}</th></tr></thead>
+      <tbody>
+        {% for tp in third_parties %}
+        <tr class="{{ 'is-inactive' if not tp.active }}">
+          <td><strong><a href="/app/collect/third-parties/{{ tp.id }}">{{ tp.name }}</a></strong><br><small class="muted">{{ tp.city }}</small></td>
+          <td class="small">{% for p in profiles if p.id == tp.profile_id %}{{ p.name|loc }}{% endfor %}</td>
+          <td class="small">{{ tp.contact.name }}<br><span class="muted">{{ tp.contact.email }}</span></td>
+          <td>{% if tp.active %}<span class="pill pill-ok">{{ t('collect.tp.active') }}</span>{% else %}<span class="pill">{{ t('collect.tp.inactive') }}</span>{% endif %}</td>
+          <td class="right nowrap">
+            <button type="button" class="btn btn-sm" @click="$dispatch('open-modal', {value: 'tp-{{ tp.id }}'})">{{ icon('edit', 14) }} {{ t('collect.edit') }}</button>
+            <form method="post" action="/app/collect/settings/third-parties/{{ tp.id }}/toggle" style="display: inline">
+              <button type="submit" class="btn btn-sm btn-ghost">{{ icon('power', 14) }} {{ t('collect.tp.disable') if tp.active else t('collect.tp.enable') }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% call modal('tp-new', t('collect.tp.add'), open=(open_modal == 'tp-new')) %}{{ tp_form() }}{% endcall %}
+{% for tp in third_parties %}
+{% call modal('tp-' ~ tp.id, tp.name, open=(open_modal == 'tp-' ~ tp.id)) %}{{ tp_form(tp) }}{% endcall %}
+{% endfor %}
+
+{% elif tab == 'types' %}
+<section class="panel panel-flush fade-in">
+  <div class="panel-head">
+    <h2>{{ t('collect.settings.tab.types') }}</h2>
+    <div class="spacer"></div>
+    <button type="button" class="btn btn-primary" @click="$dispatch('open-modal', {value: 'type-new'})">{{ icon('plus', 15) }} {{ t('collect.type.add') }}</button>
+  </div>
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>{{ t('collect.type.name') }}</th><th>{{ t('collect.type.validity') }}</th><th>{{ t('collect.type.used_by') }}</th><th class="right">{{ t('collect.actions') }}</th></tr></thead>
+      <tbody>
+        {% for doc_type in doc_types %}
+        <tr>
+          <td><strong>{{ doc_type.name|loc }}</strong></td>
+          <td class="small">{% if doc_type.validity_months %}{{ t('collect.validity', n=doc_type.validity_months) }}{% else %}{{ t('collect.validity_permanent') }}{% endif %}</td>
+          <td class="small">{% for p in profiles if doc_type.id in p.document_type_ids %}<span class="chip">{{ p.name|loc }}</span> {% else %}<span class="faint">—</span>{% endfor %}</td>
+          <td class="right"><button type="button" class="btn btn-sm" @click="$dispatch('open-modal', {value: 'type-{{ doc_type.id }}'})">{{ icon('edit', 14) }} {{ t('collect.edit') }}</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% call modal('type-new', t('collect.type.add'), open=(open_modal == 'type-new')) %}{{ type_form() }}{% endcall %}
+{% for doc_type in doc_types %}
+{% call modal('type-' ~ doc_type.id, doc_type.name|loc, open=(open_modal == 'type-' ~ doc_type.id)) %}{{ type_form(doc_type) }}{% endcall %}
+{% endfor %}
+
+{% elif tab == 'profiles' %}
+<section class="panel panel-flush fade-in">
+  <div class="panel-head"><p class="muted small">{{ t('collect.profiles.intro') }}</p></div>
+  <div class="table-scroll">
+    <table class="table requirement-matrix">
+      <thead>
+        <tr><th>{{ t('collect.type.name') }}</th>{% for p in profiles %}<th class="center">{{ p.name|loc }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for doc_type in doc_types %}
+        <tr>
+          <td><strong>{{ doc_type.name|loc }}</strong></td>
+          {% for p in profiles %}
+          <td class="center">
+            <input type="checkbox" name="required" value="1" {% if doc_type.id in p.document_type_ids %}checked {% endif %}
+                   aria-label="{{ doc_type.name|loc }} — {{ p.name|loc }}"
+                   hx-post="/app/collect/settings/profiles/{{ p.id }}/{{ doc_type.id }}" hx-trigger="change" hx-swap="none">
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% elif tab == 'rules' %}
+{% set f = form or {} %}
+<div class="rules-layout fade-in">
+  <form method="post" action="/app/collect/settings/rules" class="panel stack">
+    {% if form_error %}<p class="form-error" role="alert">{{ icon('alert', 15) }} {{ form_error }}</p>{% endif %}
+    <label class="rule-line">
+      <input type="checkbox" role="switch" name="invitation" value="1" {% if (f.invitation if f else rules.invitation) %}checked {% endif %}>
+      <span><strong>{{ t('collect.rules.invitation') }}</strong><small>{{ t('collect.rules.invitation_hint') }}</small></span>
+    </label>
+    <div class="rule-line">
+      {{ icon('bell', 18) }}
+      <span><strong>{{ t('collect.rules.missing') }}</strong><small>{{ t('collect.rules.missing_hint') }}</small></span>
+      <input type="text" name="missing_after_days" class="rule-days" value="{{ f.missing_after_days if f else rules.missing_after_days|join(', ') }}" aria-label="{{ t('collect.rules.missing') }}">
+    </div>
+    <div class="rule-line">
+      {{ icon('hourglass', 18) }}
+      <span><strong>{{ t('collect.rules.expiry') }}</strong><small>{{ t('collect.rules.expiry_hint') }}</small></span>
+      <input type="text" name="expiry_before_days" class="rule-days" value="{{ f.expiry_before_days if f else rules.expiry_before_days|join(', ') }}" aria-label="{{ t('collect.rules.expiry') }}">
+    </div>
+    <label class="rule-line">
+      <input type="checkbox" role="switch" name="alert_on_expiry" value="1" {% if (f.alert_on_expiry if f else rules.alert_on_expiry) %}checked {% endif %}>
+      <span><strong>{{ t('collect.rules.alert') }}</strong><small>{{ t('collect.rules.alert_hint') }}</small></span>
+    </label>
+    <div class="row"><button type="submit" class="btn btn-primary">{{ t('common.save') }}</button></div>
+  </form>
+  <aside class="panel rules-aside">
+    <p class="panel-title">{{ t('collect.rules.example_title') }}</p>
+    <ol class="timeline timeline-compact">
+      <li class="tl-item tl-invited"><span class="tl-dot">{{ icon('send', 12) }}</span><div class="tl-body"><p>{{ t('collect.rules.example.invite') }}</p><small>{{ t('collect.rules.example.day0') }}</small></div></li>
+      {% for n in rules.missing_after_days %}
+      <li class="tl-item tl-reminder"><span class="tl-dot">{{ icon('bell', 12) }}</span><div class="tl-body"><p>{{ t('collect.rules.example.reminder') }}</p><small>{{ t('collect.rules.example.dayn', n=n) }}</small></div></li>
+      {% endfor %}
+      <li class="tl-item tl-accepted"><span class="tl-dot">{{ icon('check', 12) }}</span><div class="tl-body"><p>{{ t('collect.rules.example.received') }}</p></div></li>
+      {% for n in rules.expiry_before_days %}
+      <li class="tl-item tl-expiry"><span class="tl-dot">{{ icon('hourglass', 12) }}</span><div class="tl-body"><p>{{ t('collect.rules.example.expiry') }}</p><small>{{ t('collect.rules.example.before', n=n) }}</small></div></li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

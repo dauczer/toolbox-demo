@@ -2,13 +2,34 @@
 
 Le même gabarit Jinja sert à l'aperçu dans la page et au PDF (WeasyPrint).
 """
+from __future__ import annotations
+
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from app import config
-from app.core.store import Store, shift_month
+from app.core.clock import shift_month
+
+if TYPE_CHECKING:
+    from app.core.store import Store
 
 HISTORY_MONTHS = 6
 CHART_HEIGHT = 130  # px, hauteur de la plus grande barre
+
+
+def load(store: Store, today: date) -> None:
+    """Crochet on_reset : gabarits et activité (dates relatives au mois courant)."""
+    store.report_templates = store.load("reports/templates")
+    activity = store.load("reports/activity")[0]
+    this_month = today.replace(day=1)
+    store.agencies = activity["agencies"]
+    store.activity = [{**row, "month": shift_month(this_month, -row["months_ago"])} for row in activity["rows"]]
+    store.reports_generated = 11  # compteur fictif « rapports générés ce mois-ci »
+
+
+def portal_activity(store: Store, user: dict, today: date) -> list[dict]:
+    return [{"icon": "file-text", "tone": "accent", "value": store.reports_generated,
+             "label": "activity.reports_generated", "url": "/app/reports"}]
 
 
 class ReportError(Exception):

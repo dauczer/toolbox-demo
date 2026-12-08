@@ -1,4 +1,8 @@
-"""État en mémoire, chargé depuis data/. On n'écrit jamais dans les JSON."""
+"""État en mémoire, chargé depuis data/. On n'écrit jamais dans les JSON.
+
+Le socle (comptes, groupes, droits, horloge, boîte d'envoi) est chargé ici ; chaque outil charge
+ses propres données via son crochet `on_reset` déclaré dans app/tools/registry.py.
+"""
 import copy
 from datetime import date
 
@@ -7,22 +11,18 @@ from app.core.clock import base_today
 from app.core.datasources import DataSource, JsonSource
 
 
-def shift_month(day: date, months: int) -> date:
-    index = day.year * 12 + day.month - 1 + months
-    return date(index // 12, index % 12 + 1, 1)
-
-
 class Store:
     def __init__(self, source: DataSource):
         self.source = source
         self.generation = 0
-        self.reset()
 
     def load(self, name: str):
         return copy.deepcopy(self.source.load(name))
 
     def reset(self, today: date | None = None) -> None:
         """Repart des fichiers de data/ : horloge à zéro, boîte d'envoi vide, réglages d'origine."""
+        from app.tools.registry import run_reset_hooks  # import tardif : les outils dépendent du store
+
         today = today or base_today()
         self.generation += 1
         self.clock_offset = 0
@@ -32,18 +32,12 @@ class Store:
         self.users: list[dict] = self.load("users")
         self.groups: list[dict] = self.load("groups")
         self.assignments: list[dict] = self.load("assignments")
-        reports = self.load("reports/templates")
-        self.identity: dict = reports["identity"]
-        self.report_templates: list[dict] = reports["templates"]
+        # Identité de l'entreprise (logo, couleur, police) : partagée par les e-mails, le portail du tiers
+        # et les rapports, qui peuvent la modifier.
+        self.identity: dict = self.load("company")["identity"]
 
-        # Dates relatives → dates réelles, pour que la démo ait toujours l'air vivante.
-        this_month = today.replace(day=1)
-        activity = self.load("reports/activity")[0]
-        self.agencies: list[dict] = activity["agencies"]
-        self.activity: list[dict] = [
-            {**row, "month": shift_month(this_month, -row["months_ago"])} for row in activity["rows"]
-        ]
-        # Point de départ du compteur « non lus » de la boîte d'envoi (les e-mails du jeu de démo sont lus).
+        run_reset_hooks(self, today)
+        # Point de départ du compteur « non lus » : les e-mails du jeu de démo sont déjà lus.
         self.outbox_baseline = self.outbox_seq
 
     # --- petits accès ---
@@ -61,3 +55,5 @@ class Store:
 
 
 store = Store(JsonSource(config.DATA_DIR))
+# Premier chargement : dans app/main.py, une fois tous les modules importés (les crochets des outils
+# importent les droits, qui importent le store).
