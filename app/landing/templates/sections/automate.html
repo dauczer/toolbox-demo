@@ -1,27 +1,21 @@
-{# 4. Ce qu'on peut automatiser : grille d'exemples, la dernière carte invite à raconter sa propre tâche. #}
-<section class="section section-tint" id="automate">
+{# Idées d'outils : chaque outil est construit sur mesure, ce ne sont que des exemples. #}
+<section class="section section-tint" id="ideas">
   <div class="wrap">
-    <header class="section-head section-head-split reveal">
-      <div>
-        <p class="kicker">{{ t('landing.automate.kicker') }}</p>
-        <h2 class="display">{{ t('landing.automate.title')|emph }}</h2>
-      </div>
-      <p class="section-lead">{{ t('landing.automate.lead') }}</p>
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.automate.title') }}</h2>
+      <p class="section-lead">{{ t('landing.automate.intro') }}</p>
     </header>
     <div class="idea-grid">
       {% for key, icon_name, h in (
         ('deadlines', 'clock', 58), ('excel', 'table', 150), ('onboarding', 'user-plus', 300),
-        ('directory', 'users', 220), ('requests', 'message', 266), ('letters', 'file-text', 20),
-        ('dashboards', 'bar-chart', 190), ('followups', 'send', 340), ('yours', 'sparkles', 266)) %}
-      <article class="idea{{ ' idea-yours' if key == 'yours' }} reveal" style="--i: {{ loop.index0 % 3 }}; --tile-h: {{ h }}">
+        ('directory', 'users', 220), ('requests', 'message', 266), ('letters', 'file-text', 20)) %}
+      <article class="idea reveal" style="--i: {{ loop.index0 % 3 }}; --tile-h: {{ h }}">
         <span class="idea-icon">{{ icon(icon_name, 20) }}</span>
         <h3>{{ t('landing.automate.' ~ key ~ '.title') }}</h3>
         <p>{{ t('landing.automate.' ~ key ~ '.text') }}</p>
-        {% if key == 'yours' %}
-        <a class="idea-link" href="#contact">{{ t('landing.automate.yours.cta') }} {{ icon('arrow-right', 14) }}</a>
-        {% endif %}
       </article>
       {% endfor %}
     </div>
+    <p class="idea-more reveal"><a href="#contact">{{ t('landing.automate.more') }} {{ icon('arrow-right', 14) }}</a></p>
   </div>
 </section>

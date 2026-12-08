@@ -8,7 +8,7 @@ from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader
 from markupsafe import Markup, escape
 
 from app import config, i18n
-from app.core import clock, outbox
+from app.core import clock
 from app.core.auth import current_user
 from app.core.datasources import SOURCE_SCREENS
 from app.core.permissions import user_accesses
@@ -182,11 +182,17 @@ def render(request: Request, name: str, status_code: int = 200, headers: dict | 
         "today": clock.today(),
         "identity": store.identity,
         "clock_offset": store.clock_offset,
-        "outbox_unread": outbox.unread_count(store, outbox_seen_id(request)) if user else 0,
         "flash": _pop_flash(request),
+        "guide_steps": _guide_steps(),
         **context,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code, headers=headers)
+
+
+def _guide_steps() -> list[dict]:
+    from app.portal.guide import guide_steps  # import tardif : le guide dépend des outils
+
+    return guide_steps()
 
 
 def outbox_seen_id(request: Request) -> int:

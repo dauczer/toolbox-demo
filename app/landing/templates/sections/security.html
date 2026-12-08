@@ -1,38 +1,18 @@
-{# 7. Sécurité et données : quatre engagements et une fiche d'instance en maquette. #}
-<section class="section" id="security">
+{# Sécurité et données : une bande courte, quatre engagements. #}
+<section class="section section-tint" id="security">
   <div class="wrap">
-    <div class="security reveal">
-      <div class="security-copy">
-        <p class="kicker">{{ t('landing.security.kicker') }}</p>
-        <h2 class="display">{{ t('landing.security.title')|emph }}</h2>
-        <p class="security-lead">{{ t('landing.security.lead') }}</p>
-        <ul class="security-list">
-          {% for key, icon_name in (('instance', 'server'), ('roles', 'users'), ('backups', 'history'), ('resale', 'lock')) %}
-          <li>
-            <span class="security-icon">{{ icon(icon_name, 18) }}</span>
-            <span><strong>{{ t('landing.security.' ~ key ~ '.title') }}</strong><small>{{ t('landing.security.' ~ key ~ '.text') }}</small></span>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div class="security-visual" aria-hidden="true">
-        <div class="orbit"><i></i><i></i><i></i></div>
-        <div class="instance-card">
-          <div class="instance-head">
-            <span class="brand-mark">{{ icon('toolbox', 16) }}</span>
-            <span><strong>{{ config.COMPANY_NAME }}</strong><small>{{ icon('lock', 11) }} {{ t('landing.mock.url') }}</small></span>
-            <span class="instance-status"><i></i>{{ t('landing.security.mock.status') }}</span>
-          </div>
-          <dl class="instance-rows">
-            {% for key, icon_name in (('host', 'globe'), ('backup', 'history'), ('roles', 'users'), ('external', 'link'), ('shared', 'shield')) %}
-            <div class="instance-row" style="--i: {{ loop.index0 }}">
-              <dt>{{ icon(icon_name, 14) }} {{ t('landing.security.mock.' ~ key) }}</dt>
-              <dd{% if key == 'shared' %} class="is-ok"{% endif %}>{{ t('landing.security.mock.' ~ key ~ '_v') }}</dd>
-            </div>
-            {% endfor %}
-          </dl>
-        </div>
-      </div>
-    </div>
+    <header class="section-head reveal">
+      <h2 class="display">{{ t('landing.security.title') }}</h2>
+      <p class="section-lead">{{ t('landing.security.lead') }}</p>
+    </header>
+    <ul class="security-grid">
+      {% for key, icon_name in (('instance', 'server'), ('roles', 'users'), ('backups', 'history'), ('resale', 'lock')) %}
+      <li class="reveal" style="--i: {{ loop.index0 }}">
+        <span class="security-icon">{{ icon(icon_name, 18) }}</span>
+        <strong>{{ t('landing.security.' ~ key ~ '.title') }}</strong>
+        <small>{{ t('landing.security.' ~ key ~ '.text') }}</small>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </section>

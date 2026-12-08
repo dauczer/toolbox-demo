@@ -2,9 +2,7 @@
 <section class="section" id="offer">
   <div class="wrap">
     <header class="section-head section-head-center reveal">
-      <p class="kicker">{{ t('landing.offer.kicker') }}</p>
-      <h2 class="display">{{ t('landing.offer.title')|emph }}</h2>
-      <p class="section-lead">{{ t('landing.offer.lead') }}</p>
+      <h2 class="display">{{ t('landing.offer.title') }}</h2>
     </header>
     <div class="tiers">
       {% for key in ('base', 'tools', 'custom') %}
@@ -25,6 +23,12 @@
       </article>
       {% endfor %}
     </div>
-    <p class="offer-note reveal">{{ icon('info', 15) }} {{ t('landing.offer.note') }}</p>
+    <div class="offer-start reveal">
+      <p class="offer-start-title">{{ t('landing.offer.start') }}</p>
+      <ol>
+        {% for n in (1, 2, 3) %}<li><span>{{ n }}</span>{{ t('landing.offer.step' ~ n) }}</li>{% endfor %}
+      </ol>
+      <p class="offer-note">{{ t('landing.offer.note') }}</p>
+    </div>
   </div>
 </section>

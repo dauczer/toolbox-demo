@@ -3,7 +3,7 @@ import re
 
 def test_landing_has_every_section(client):
     html = client.get("/").text
-    for anchor in ("top", "problem", "tools", "automate", "offer", "how", "security", "faq", "contact"):
+    for anchor in ("top", "tools", "ideas", "offer", "security", "faq", "contact"):
         assert f'id="{anchor}"' in html, anchor
     assert 'href="/app/login"' in html
 

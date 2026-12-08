@@ -78,6 +78,35 @@ document.addEventListener("alpine:init", () => {
   }));
 
   // Dépôt d'un fichier (portail du tiers) : glisser-déposer, vérifications avant envoi, progression.
+  // Panneau « Guide de la démo » : étapes cochées par l'état de la démo (serveur), par la visite d'une page
+  // ou par un événement, et gardées dans localStorage.
+  Alpine.data("guide", (steps, userId, path) => ({
+    open: localStorage.getItem("toolbox.guide.open") === "1",
+    steps,
+    marks: JSON.parse(localStorage.getItem("toolbox.guide") || "{}"),
+    hasTour: !!document.querySelector("[data-tour-step]"),
+    init() {
+      steps.forEach((s) => {
+        if (s.mode === "visit" && s.path === path && (!s.user || s.user === userId)) this.mark(s.id);
+      });
+      window.addEventListener("open-modal", (e) => {
+        if (String(e.detail?.value ?? e.detail).startsWith("source-")) this.mark("source");
+      });
+      this.$watch("open", (value) => localStorage.setItem("toolbox.guide.open", value ? "1" : "0"));
+    },
+    step(id) { return this.steps.find((s) => s.id === id); },
+    isDone(id) { return this.step(id).done || !!this.marks[id]; },
+    mark(id) { this.marks[id] = true; this.save(); },
+    toggle(id) {
+      if (this.step(id).done) return;
+      this.marks[id] = !this.marks[id];
+      this.save();
+    },
+    save() { localStorage.setItem("toolbox.guide", JSON.stringify(this.marks)); },
+    get count() { return this.steps.filter((s) => this.isDone(s.id)).length; },
+    get current() { return this.steps.find((s) => !this.isDone(s.id))?.id; },
+  }));
+
   Alpine.data("upload", ({ open = false, maxMb = 5, formats = [], units = {}, errFormat = "", errSize = "" } = {}) => ({
     open,
     file: null,
@@ -134,14 +163,14 @@ document.addEventListener("DOMContentLoaded", () => {
     history.replaceState(null, "", location.pathname + location.search);
   }
 
-  // « Réinitialiser la démo » efface aussi la progression locale (guide, visites).
-  document.querySelectorAll("form[data-reset-demo]").forEach((form) =>
-    form.addEventListener("submit", () => {
-      Object.keys(localStorage)
-        .filter((key) => key.startsWith("toolbox."))
-        .forEach((key) => localStorage.removeItem(key));
-    })
-  );
+});
+
+// « Réinitialiser la démo » efface aussi la progression locale (guide, visites guidées).
+document.addEventListener("submit", (event) => {
+  if (!event.target.matches("form[data-reset-demo]")) return;
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith("toolbox."))
+    .forEach((key) => localStorage.removeItem(key));
 });
 
 // Les refus métier (409 conflit, 422 validation) renvoient un fragment à afficher.
@@ -150,4 +179,10 @@ document.addEventListener("htmx:beforeSwap", (event) => {
     event.detail.shouldSwap = true;
     event.detail.isError = false;
   }
+});
+
+// Changement de langue sans rechargement (hx-boost) : la langue du document suit.
+document.addEventListener("htmx:beforeRequest", (event) => {
+  const link = event.detail.elt.closest && event.detail.elt.closest(".lang-switch");
+  if (link) document.documentElement.lang = link.dataset.lang;
 });

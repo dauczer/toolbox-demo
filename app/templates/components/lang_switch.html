@@ -1,5 +1,5 @@
-<div class="lang-switch" aria-label="{{ t('header.language') }}">
-  {% for code in config.LANGS %}
-  <a href="{{ lang_urls[code] }}" {% if code == lang %}aria-current="true"{% endif %} hreflang="{{ code }}">{{ code|upper }}</a>
-  {% endfor %}
-</div>
+{# Lien vers l'autre langue. hx-boost remplace la page sans la recharger (et garde le défilement, voir base.html). #}
+{% for code in config.LANGS if code != lang %}
+<a class="lang-switch" href="{{ lang_urls[code] }}" hreflang="{{ code }}" lang="{{ code }}" data-lang="{{ code }}"
+   hx-boost="true" title="{{ t('header.language') }}">{{ icon('globe', 15) }}<span class="lang-name">{{ t('lang.name.' ~ code) }}</span><span class="lang-code">{{ code|upper }}</span></a>
+{% endfor %}

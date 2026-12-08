@@ -385,21 +385,23 @@
 /* Commutateur segmenté (langue) */
 .lang-switch {
   display: inline-flex;
-  padding: 2px;
-  border-radius: var(--r-sm);
-  background: var(--surface-3);
-  border: 1px solid var(--line);
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--r-full);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background-color var(--dur), color var(--dur);
 }
-.lang-switch a {
-  padding: 0.2rem 0.5rem;
-  border-radius: 5px;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+.lang-switch:hover { background: rgb(28 25 21 / 0.05); color: var(--ink); text-decoration: none; }
+.lang-switch .icon { color: var(--muted); }
+.lang-switch .lang-code { display: none; }
+@media (max-width: 560px) {
+  .lang-switch .lang-name { display: none; }
+  .lang-switch .lang-code { display: inline; }
 }
-.lang-switch a:hover { color: var(--ink); text-decoration: none; }
-.lang-switch a[aria-current] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
 
 /* --- Tableaux de données ----------------------------------------------- */
 
@@ -743,3 +745,108 @@
 
 .copy-field { display: flex; gap: var(--sp-2); }
 .copy-field input { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
+
+/* --- Guide de la démo -------------------------------------------------- */
+
+.guide-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-guide);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem 0.6rem 0.9rem;
+  border-radius: var(--r-full);
+  background: var(--ink);
+  color: white;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur);
+}
+.guide-fab:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+.guide-count { padding: 0.1rem 0.5rem; border-radius: var(--r-full); background: rgb(255 255 255 / 0.16); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.guide-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: var(--z-guide);
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-xl);
+  color: var(--ink);
+  text-align: left;
+}
+.guide-enter,
+.guide-leave { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.guide-from { opacity: 0; transform: translateX(24px); }
+.guide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-5) var(--sp-5) var(--sp-3); }
+.guide-head h2 { font-size: var(--fs-lg); }
+.guide-head p { margin-top: 0.25rem; color: var(--muted); font-size: var(--fs-sm); }
+.guide-progress { height: 3px; margin: 0 var(--sp-5); border-radius: 99px; background: var(--surface-3); }
+.guide-progress i { display: block; height: 100%; border-radius: inherit; background: var(--ok); transition: width var(--dur-slow) var(--ease-out); }
+.guide-steps { flex: 1; overflow-y: auto; padding: var(--sp-3) var(--sp-3) var(--sp-4); list-style: none; }
+.guide-step { display: flex; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-lg); transition: background-color var(--dur); }
+.guide-step.is-current { background: var(--brand-softer); box-shadow: inset 0 0 0 1px var(--brand-line); }
+.guide-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.guide-check .icon { display: none; }
+.guide-step.is-done .guide-check { border-color: var(--ok); background: var(--ok); color: white; }
+.guide-step.is-done .guide-check span { display: none; }
+.guide-step.is-done .guide-check .icon { display: block; }
+.guide-step-body { flex: 1; min-width: 0; }
+.guide-step-body strong { display: block; font-size: var(--fs-sm); }
+.guide-step-body p { margin-top: 0.15rem; color: var(--muted); font-size: var(--fs-xs); line-height: 1.5; }
+.guide-step.is-done .guide-step-body strong { color: var(--muted); }
+.guide-step-actions { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.guide-step-actions:empty { display: none; }
+.guide-as { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
+.guide-as .avatar { width: 22px; height: 22px; font-size: 0.6rem; }
+.guide-foot { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); background: var(--surface-2); }
+@media (max-width: 560px) {
+  .guide-fab span:not(.guide-count) { display: none; }
+}
+@media print { .guide { display: none; } }
+
+/* --- Visite guidée ----------------------------------------------------- */
+
+.tour { position: fixed; inset: 0; z-index: var(--z-tour); }
+.tour-spot {
+  position: fixed;
+  border-radius: var(--r-lg);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0 0 200vmax rgb(20 16 10 / 0.55);
+  transition: top var(--dur-slow) var(--ease-out), left var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+.tour-bubble {
+  position: fixed;
+  width: min(340px, calc(100vw - 24px));
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xl);
+  animation: pop 360ms var(--ease-spring);
+  transition: top var(--dur-slow) var(--ease-out), left var(--dur-slow) var(--ease-out);
+}
+.tour-bubble:focus { outline: none; }
+.tour-text { color: var(--ink); font-size: var(--fs-sm); line-height: 1.55; }
+.tour-foot { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+.tour-count { margin-right: auto; color: var(--faint); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }

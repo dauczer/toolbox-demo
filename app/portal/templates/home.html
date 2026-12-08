@@ -6,7 +6,6 @@
 <section class="home-hero">
   <div class="home-head">
     <div>
-      <p class="kicker">{{ today|fmt_date('full')|capitalize }}</p>
       <h1 class="display">{{ t('portal.welcome', name=user.first_name) }}</h1>
       <p>{{ user.job_title|loc }} · {{ t('portal.subtitle') }}</p>
     </div>
@@ -14,9 +13,6 @@
   </div>
 </section>
 
-{% include "portal/_activity.html" ignore missing %}
-
-<h2 class="section-title">{{ t('portal.your_tools') }}</h2>
 <div class="tiles" data-tour-step="1" data-tour-text="{{ t('tour.portal.tiles') }}">
   {% for tool in active_tools if tool.id in accesses %}
   <a class="tile tile-{{ tool.id }}" href="{{ tool.url }}" style="--i: {{ loop.index0 }}">
@@ -27,6 +23,7 @@
     </span>
     <span class="tile-foot">
       <span class="chip chip-brand">{{ t('roles.' ~ tool.id ~ '.' ~ accesses[tool.id].role) }}</span>
+      {% if badges[tool.id] %}<span class="tile-badge">{{ t(badges[tool.id].label, n=badges[tool.id].n) }}</span>{% endif %}
       <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
     </span>
   </a>
@@ -51,7 +48,7 @@
 <p class="muted no-tools">{{ t('portal.no_tools') }}</p>
 {% endif %}
 
-<h2 class="section-title">{{ t('portal.coming_soon') }}</h2>
+<h2 class="section-title">{{ t('portal.ideas') }}</h2>
 <div class="tiles tiles-soon" data-tour-step="2" data-tour-text="{{ t('tour.portal.soon') }}">
   {% for tool in soon_tools %}
   <button type="button" class="tile tile-soon" style="--i: {{ loop.index0 + 3 }}"
@@ -61,14 +58,12 @@
       <strong>{{ t('tools.' ~ tool.id ~ '.name') }}</strong>
       <small>{{ t('tools.' ~ tool.id ~ '.desc') }}</small>
     </span>
-    <span class="chip chip-soon">{{ t('common.soon') }}</span>
   </button>
   {% endfor %}
 </div>
 
 {% for tool in soon_tools %}
 {% call modal('soon-' ~ tool.id, t('tools.' ~ tool.id ~ '.name')) %}
-  <p class="soon-kicker"><span class="chip chip-soon">{{ t('common.soon') }}</span></p>
   <p>{{ t('tools.' ~ tool.id ~ '.soon') }}</p>
   <p class="muted small">{{ t('portal.soon_footer') }}</p>
 {% endcall %}

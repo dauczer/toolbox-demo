@@ -2,11 +2,11 @@
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from app.core import clock
+from app.core import clock, outbox
 from app.core.permissions import can, require_tool_role
 from app.core.store import store
 from app.i18n import get_lang, t
-from app.templating import flash, is_htmx, render, toast
+from app.templating import flash, is_htmx, mark_outbox_seen, outbox_seen_id, render, render_email, toast
 from app.tools.collect import service
 
 router = APIRouter()
@@ -38,7 +38,8 @@ def _roles(user: dict) -> dict:
 
 @router.get("")
 def dashboard(request: Request, user: dict = Depends(require_tool_role(TOOL))):
-    return render(request, "collect/dashboard.html", **service.overview(store, clock.today()), **_roles(user))
+    unread = outbox.unread_count(store, outbox_seen_id(request))
+    return render(request, "collect/dashboard.html", **service.overview(store, clock.today()), **_roles(user), outbox_unread=unread)
 
 
 @router.get("/third-parties/{tp_id}")
@@ -248,3 +249,29 @@ async def save_rules(request: Request, _=Depends(require_tool_role(TOOL, "manage
         return _settings(request, "rules", status_code=422, form_error=t(f"collect.error.{exc.code}"), form=data)
     flash(request, "collect.toast.rules_saved")
     return RedirectResponse("/app/collect/settings?tab=rules", status_code=303)
+
+
+# --- e-mails envoyés (boîte d'envoi simulée) -------------------------------------
+
+@router.get("/emails")
+def emails_page(request: Request, email: int | None = None, _=Depends(require_tool_role(TOOL))):
+    emails = outbox.emails(store)
+    selected = outbox.get(store, email) if email else (emails[0] if emails else None)
+    response = render(
+        request,
+        "collect/outbox.html",
+        emails=emails,
+        selected=selected,
+        selected_html=render_email(selected) if selected else None,
+        unread_from=outbox_seen_id(request),
+    )
+    mark_outbox_seen(request)
+    return response
+
+
+@router.get("/emails/{email_id}")
+def email_view(request: Request, email_id: int, _=Depends(require_tool_role(TOOL))):
+    email = outbox.get(store, email_id)
+    if email is None:
+        raise HTTPException(status_code=404)
+    return render(request, "collect/_outbox_email.html", selected=email, selected_html=render_email(email))

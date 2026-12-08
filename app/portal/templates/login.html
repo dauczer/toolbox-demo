@@ -6,6 +6,8 @@
 {% block body %}
 <div class="login-top">
   {{ brand('/') }}
+  <a class="back-to-site" href="/">{{ icon('arrow-left', 14) }} <span>{{ t('header.back_to_site') }}</span></a>
+  <span class="spacer"></span>
   {% include "components/lang_switch.html" %}
 </div>
 <main class="login-main">
@@ -18,21 +20,6 @@
         </button>
       </div>
       <p class="login-sub">{{ t('login.subtitle', company=config.COMPANY_NAME) }}</p>
-
-      <form method="post" action="/app/login" class="login-form">
-        <div class="field">
-          <label for="email">{{ t('login.email') }}</label>
-          <div class="input-icon">
-            {{ icon('mail', 16) }}
-            <input type="email" id="email" name="email" value="{{ email }}" placeholder="{{ t('login.placeholder', domain=config.ALLOWED_DOMAIN) }}"
-                   autocomplete="off" required {% if error %}aria-invalid="true" class="shake"{% endif %}>
-          </div>
-          {% if error %}<p class="form-error" role="alert">{{ icon('alert', 15) }} {{ error }}</p>{% endif %}
-        </div>
-        <button type="submit" class="btn btn-primary btn-lg btn-block">{{ t('login.submit') }} {{ icon('arrow-right', 16) }}</button>
-      </form>
-
-      <div class="divider"><span>{{ t('login.demo_accounts') }}</span></div>
 
       <div class="demo-accounts">
         {% for account in demo_accounts %}

@@ -60,9 +60,9 @@
   font-size: var(--fs-md);
 }
 .p-logo-text { font-family: var(--heading-font); }
-.p-header .lang-switch { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.2); }
-.p-header .lang-switch a { color: rgb(255 255 255 / 0.8); }
-.p-header .lang-switch a[aria-current] { background: white; color: var(--brand-ink); }
+.p-header .lang-switch,
+.p-header .lang-switch .icon { color: rgb(255 255 255 / 0.85); }
+.p-header .lang-switch:hover { background: rgb(255 255 255 / 0.14); color: white; }
 
 .p-main { flex: 1; display: flex; flex-direction: column; gap: var(--sp-5); padding-block: var(--sp-10) var(--sp-12); }
 

@@ -43,7 +43,7 @@
     };
     const schedule = (delay) => {
       stop();
-      if (reduced || !visible || document.hidden) return;
+      if (reduced || !visible || document.hidden || !root.isConnected) return;
       timer = setTimeout(() => {
         step = step >= last ? 0 : step + 1;
         render();
@@ -89,8 +89,11 @@
     sections.forEach((section) => observer.observe(section));
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  const init = () => {
     document.querySelectorAll("[data-story]").forEach(story);
     scrollSpy();
-  });
+  };
+  document.addEventListener("DOMContentLoaded", init);
+  // Changement de langue : la page est remplacée par HTMX, on relance les maquettes.
+  document.addEventListener("htmx:afterSettle", (event) => event.detail.target === document.body && init());
 })();

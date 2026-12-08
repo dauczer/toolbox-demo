@@ -63,11 +63,6 @@ def load(store: Store, today: date) -> None:
     store.report_uploads = {"sample": {"name": sample.name, "sites": parse_sites(sample.name, sample.read_bytes())}}
 
 
-def portal_activity(store: Store, user: dict, today: date) -> list[dict]:
-    return [{"icon": "file-text", "tone": "accent", "value": store.reports_generated,
-             "label": "activity.reports_generated", "url": "/app/reports"}]
-
-
 # --- personnalisation (fonctions pures) --------------------------------------
 
 def default_settings(template: dict) -> dict:

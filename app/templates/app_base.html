@@ -6,52 +6,32 @@
 <header class="app-header">
   <div class="wrap app-header-inner">
     {{ brand('/app') }}
-    <span class="demo-pill">{{ t('header.demo') }}</span>
-    <span class="demo-date {{ 'is-shifted' if clock_offset }}" title="{{ t('header.demo_date') }}">
-      {{ icon('clock', 13) }} {{ today|fmt_date('d MMM y') }}{% if clock_offset %} <span>· {{ t('header.shifted', n=clock_offset) }}</span>{% endif %}
-    </span>
+    <a class="back-to-site" href="/">{{ icon('arrow-left', 14) }} <span>{{ t('header.back_to_site') }}</span></a>
     <div class="spacer"></div>
-    {% if user %}
-    <form method="post" action="/app/switch-user" class="view-as">
-      <label for="view-as">{{ icon('eye', 15) }} <span>{{ t('header.view_as') }}</span></label>
-      <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
-      <select id="view-as" name="user_id" onchange="this.form.submit()" aria-label="{{ t('header.view_as') }}">
-        {% for account in demo_accounts %}
-        <option value="{{ account.id }}" {% if account.id == user.id %}selected{% endif %}>{{ account.first_name }} {{ account.last_name }} · {{ t('demo.profile.' ~ account.id) }}</option>
-        {% endfor %}
-        {% if user.id not in config.DEMO_ACCOUNT_IDS %}
-        <option value="{{ user.id }}" selected>{{ user.first_name }} {{ user.last_name }}</option>
-        {% endif %}
-      </select>
-    </form>
-    {% endif %}
-    {% if user %}
-    <a class="header-icon" href="/app/outbox" title="{{ t('outbox.title') }}" aria-label="{{ t('outbox.title') }}{% if outbox_unread %} ({{ outbox_unread }}){% endif %}" data-tour-step="9" data-tour-text="{{ t('tour.header.outbox') }}">
-      {{ icon('mail', 19) }}
-      {% if outbox_unread %}<span class="badge">{{ outbox_unread }}</span>{% endif %}
-    </a>
-    {% endif %}
     {% include "components/lang_switch.html" %}
     {% if user %}
-    <div class="menu" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+    {% set next_url = request.url.path ~ ('?' ~ request.url.query if request.url.query else '') %}
+    <div class="menu" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false"
+         data-tour-step="9" data-tour-text="{{ t('tour.header.view_as') }}">
       <button type="button" class="user-menu-toggle" @click="open = !open" :aria-expanded="open" aria-haspopup="true">
         <span class="avatar avatar-sm" style="--av-h: {{ user.id|hue }}">{{ user|initials }}</span>
-        <span class="user-name">{{ user.first_name }}</span>
+        <span class="user-id"><strong>{{ user.first_name }} {{ user.last_name }}</strong><small>{{ user.job_title|loc }}</small></span>
         {{ icon('chevron-down', 14) }}
       </button>
-      <div class="menu-panel" x-show="open" x-cloak x-transition.origin.top.right.duration.150ms>
-        <div class="menu-head">
-          <strong>{{ user.first_name }} {{ user.last_name }}</strong>
-          <small>{{ user.email }}</small>
-        </div>
-        <div class="menu-sep"></div>
-        <form method="post" action="/app/demo/advance">
-          <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
-          <button type="submit" class="menu-item">{{ icon('fast-forward', 16) }} {{ t('demo.advance') }}</button>
+      <div class="menu-panel menu-accounts" x-show="open" x-cloak x-transition.origin.top.right.duration.150ms>
+        <p class="menu-label">{{ t('header.view_as') }}</p>
+        {% for account in demo_accounts %}
+        <form method="post" action="/app/switch-user">
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <input type="hidden" name="user_id" value="{{ account.id }}">
+          <button type="submit" class="menu-item account-item{{ ' is-current' if account.id == user.id }}" {% if account.id == user.id %}aria-current="true"{% endif %}>
+            <span class="avatar avatar-sm" style="--av-h: {{ account.id|hue }}">{{ account|initials }}</span>
+            <span><strong>{{ account.first_name }} {{ account.last_name }}</strong><small>{{ t('demo.profile.' ~ account.id) }} · {{ t('demo.shows.' ~ account.id) }}</small></span>
+            {% if account.id == user.id %}{{ icon('check', 15) }}{% endif %}
+          </button>
         </form>
-        <a class="menu-item" href="/app/outbox">{{ icon('send', 16) }} {{ t('outbox.title') }}</a>
+        {% endfor %}
         <div class="menu-sep"></div>
-        <form method="post" action="/app/reset" data-reset-demo><button type="submit" class="menu-item">{{ icon('refresh', 16) }} {{ t('header.reset') }}</button></form>
         <form method="post" action="/app/logout"><button type="submit" class="menu-item">{{ icon('logout', 16) }} {{ t('header.logout') }}</button></form>
       </div>
     </div>
@@ -61,4 +41,5 @@
 <main class="wrap app-main" id="main">
   {% block content %}{% endblock %}
 </main>
+{% include "components/guide.html" %}
 {% endblock %}

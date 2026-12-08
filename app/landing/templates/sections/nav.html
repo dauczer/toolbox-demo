@@ -3,7 +3,7 @@
   <div class="wrap landing-nav-inner">
     {{ brand('/') }}
     <nav class="landing-links" id="landing-links" aria-label="{{ t('landing.nav.label') }}">
-      {% for anchor in ('tools', 'offer', 'how', 'security', 'faq') %}
+      {% for anchor in ('tools', 'offer', 'security', 'faq') %}
       <a href="#{{ anchor }}" @click="open = false">{{ t('landing.nav.' ~ anchor) }}</a>
       {% endfor %}
     </nav>

@@ -14,6 +14,7 @@
   <div class="page-head-actions">
     {{ ai_badge() }}
     <span data-tour-step="5" data-tour-text="{{ t('tour.collect.source') }}">{{ source_badge('collect') }}</span>
+    <a class="btn" href="/app/collect/emails">{{ icon('send', 15) }} {{ t('outbox.title') }}{% if outbox_unread %} <span class="badge">{{ outbox_unread }}</span>{% endif %}</a>
     {% if is_manager %}<a class="btn" href="/app/collect/settings">{{ icon('settings', 15) }} {{ t('collect.settings.title') }}</a>{% endif %}
     {% if is_reviewer %}
     <a class="btn btn-primary" href="/app/collect/review">{{ icon('hourglass', 15) }} {{ t('collect.review.title') }}{% if pending %} <span class="badge badge-light">{{ pending }}</span>{% endif %}</a>

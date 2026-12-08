@@ -2,12 +2,10 @@
 <section class="hero" id="top">
   <div class="hero-glow" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="wrap hero-inner">
-    <p class="eyebrow rise" style="--i: 0"><span class="eyebrow-dot"></span>{{ t('landing.hero.eyebrow') }}</p>
-    <h1 class="hero-title display rise" style="--i: 1">{{ t('landing.hero.title')|emph }}</h1>
+    <h1 class="hero-title display rise" style="--i: 1">{{ t('landing.hero.title') }}</h1>
     <p class="hero-sub rise" style="--i: 2">{{ t('landing.hero.subtitle', product=config.PRODUCT_NAME) }}</p>
     <div class="hero-actions rise" style="--i: 3">
       <a class="btn btn-primary btn-xl" href="/app/login">{{ t('landing.cta') }} <span class="icon-nudge">{{ icon('arrow-right', 18) }}</span></a>
-      <a class="btn btn-ghost btn-xl" href="#how">{{ icon('play', 16) }} {{ t('landing.hero.secondary') }}</a>
     </div>
     <p class="hero-note rise" style="--i: 4">{{ t('landing.hero.note') }}</p>
   </div>
@@ -28,40 +26,30 @@
         </div>
         <div class="mock-body" aria-hidden="true">
           <div class="mock-hello">
-            <p class="mock-kicker">{{ config.COMPANY_NAME }}</p>
             <p class="display mock-h1">{{ t('portal.welcome', name=t('landing.mock.user')) }}</p>
             <p class="mock-muted">{{ t('landing.mock.role') }} · {{ t('portal.subtitle') }}</p>
           </div>
-          <div class="mock-stats">
-            {% for value, label, icon_name, tone in ((3, 'received', 'inbox', 'ok'), (2, 'to_review', 'hourglass', 'warn'), (8, 'reminders', 'bell', 'info'), (11, 'reports', 'file-text', 'accent')) %}
-            <div class="mock-stat mock-pop" style="--i: {{ loop.index0 }}">
-              <span class="mock-stat-icon tone-{{ tone }}">{{ icon(icon_name, 14) }}</span>
-              <span><strong>{{ value }}</strong><small>{{ t('landing.mock.' ~ label) }}</small></span>
-            </div>
-            {% endfor %}
-          </div>
           <p class="mock-section">{{ t('portal.your_tools') }}</p>
           <div class="mock-tiles">
-            <div class="mock-tile mock-pop" style="--i: 4; --tile-h: 168">
+            <div class="mock-tile mock-pop" style="--i: 0; --tile-h: 168">
               <span class="mock-tile-icon">{{ icon('inbox', 18) }}</span>
               <strong>{{ t('tools.collect.name') }}</strong>
               <small>{{ t('tools.collect.desc') }}</small>
               <span class="mock-tile-foot"><span class="chip chip-brand">{{ t('roles.collect.reviewer') }}</span><span class="mock-badge">2 {{ t('landing.mock.to_review') }}</span></span>
             </div>
-            <div class="mock-tile mock-pop" style="--i: 5; --tile-h: 266">
+            <div class="mock-tile mock-pop" style="--i: 1; --tile-h: 266">
               <span class="mock-tile-icon">{{ icon('file-text', 18) }}</span>
               <strong>{{ t('tools.reports.name') }}</strong>
               <small>{{ t('tools.reports.desc') }}</small>
               <span class="mock-tile-foot"><span class="chip chip-brand">{{ t('roles.reports.editor') }}</span><span class="mock-arrow">{{ icon('arrow-right', 13) }}</span></span>
             </div>
           </div>
-          <p class="mock-section">{{ t('portal.coming_soon') }}</p>
+          <p class="mock-section">{{ t('portal.ideas') }}</p>
           <div class="mock-soon">
             {% for tool_id, icon_name in (('deadlines', 'clock'), ('excel_merge', 'table'), ('directory', 'users')) %}
-            <div class="mock-soon-tile mock-pop" style="--i: {{ 6 + loop.index0 }}">
+            <div class="mock-soon-tile mock-pop" style="--i: {{ 2 + loop.index0 }}">
               <span class="mock-soon-icon">{{ icon(icon_name, 14) }}</span>
               <strong>{{ t('tools.' ~ tool_id ~ '.name') }}</strong>
-              <span class="chip chip-soon">{{ t('common.soon') }}</span>
             </div>
             {% endfor %}
           </div>

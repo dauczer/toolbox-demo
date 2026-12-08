@@ -122,7 +122,7 @@
             {% if event.threshold and event.kind == 'reminder' %}<span class="faint">· {{ t('collect.event.after_days', n=event.threshold) }}</span>{% endif %}
             {% if event.threshold and event.kind == 'expiry' %}<span class="faint">· {{ t('collect.event.before_days', n=event.threshold) }}</span>{% endif %}
           </p>
-          <small>{{ event.date|fmt_date('d MMM y') }}{% if event.email %} · <a href="/app/outbox?email={{ event.email }}">{{ t('collect.event.see_email') }}</a>{% endif %}</small>
+          <small>{{ event.date|fmt_date('d MMM y') }}{% if event.email %} · <a href="/app/collect/emails?email={{ event.email }}">{{ t('collect.event.see_email') }}</a>{% endif %}</small>
         </div>
       </li>
       {% endfor %}

@@ -337,20 +337,14 @@ def events_of(store: Store, tp_id: str) -> list[dict]:
     return sorted(events, key=lambda e: (e["date"], e["seq"]), reverse=True)
 
 
-def portal_activity(store: Store, user: dict, today: date) -> list[dict]:
-    """Bandeau d'activité du portail."""
-    week_ago = today - timedelta(days=7)
-    received = sum(1 for s in store.submissions if week_ago < s["submitted_on"] <= today)
-    reminders = sum(1 for e in store.outbox if e["audience"] == "third_party" and (today - e["sent_on"]).days < 30)
-    items = [
-        {"icon": "inbox", "tone": "ok", "value": received, "label": "activity.received_week", "url": "/app/collect"},
-        {"icon": "bell", "tone": "brand", "value": reminders, "label": "activity.reminders_month", "url": "/app/outbox"},
-    ]
+def tile_badge(store: Store, user: dict, access) -> dict | None:
+    """Pastille de la tuile du portail : les documents à valider, pour qui peut valider."""
+    from app.core.permissions import has_role
+
+    if not has_role(access, ("viewer", "reviewer", "manager"), "reviewer"):
+        return None
     pending = len(pending_submissions(store))
-    if pending:
-        items.insert(1, {"icon": "hourglass", "tone": "warn", "value": pending, "label": "activity.to_review",
-                         "url": "/app/collect/review"})
-    return items
+    return {"n": pending, "label": "portal.badge.to_review"} if pending else None
 
 
 # --- écritures ---------------------------------------------------------------

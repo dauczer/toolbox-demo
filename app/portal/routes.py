@@ -5,11 +5,12 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from app import config
-from app.core import auth, clock, outbox, permissions
+from app.core import auth, clock, permissions
+from app.portal import guide
 from app.core.store import store
 from app.i18n import t
-from app.templating import flash, mark_outbox_seen, outbox_seen_id, render, render_email, toast
-from app.tools.registry import ACTIVE_TOOLS, get_tool, portal_activity, run_daily_jobs
+from app.templating import flash, render, toast
+from app.tools.registry import ACTIVE_TOOLS, get_tool, run_daily_jobs, tile_badges
 
 router = APIRouter()
 
@@ -66,7 +67,7 @@ def _safe_next(next_url: str, user: dict) -> str:
 
 
 @router.post("/reset")
-def reset_demo(request: Request, _=Depends(auth.require_user)):
+def reset_demo(request: Request):
     store.reset()
     flash(request, "demo.reset_done")
     return RedirectResponse("/app", status_code=303)
@@ -87,47 +88,43 @@ def _demo_next(next_url: str) -> str:
 @router.post("/demo/advance")
 def advance_clock(request: Request, next: str = Form("/app")):
     """« Avancer de 30 jours » : fait passer le temps et joue les tâches quotidiennes (relances…)."""
+    _advance(request)
+    return RedirectResponse(_demo_next(next), status_code=303)
+
+
+def _advance(request: Request) -> None:
     done = run_daily_jobs(store, clock.advance(ADVANCE_DAYS))
     sent = sum(1 for item in done if item.get("audience") == "third_party")
     if sent:
         flash(request, "demo.advanced", days=ADVANCE_DAYS, n=sent)
     else:
         flash(request, "demo.advanced_none", days=ADVANCE_DAYS)
-    return RedirectResponse(_demo_next(next), status_code=303)
 
 
-# --- boîte d'envoi simulée ---------------------------------------------------
-
-@router.get("/outbox")
-def outbox_page(request: Request, email: int | None = None, _=Depends(auth.require_user)):
-    emails = outbox.emails(store)
-    selected = outbox.get(store, email) if email else (emails[0] if emails else None)
-    response = render(
-        request,
-        "portal/outbox.html",
-        emails=emails,
-        selected=selected,
-        selected_html=render_email(selected) if selected else None,
-        unread_from=outbox_seen_id(request),
-    )
-    mark_outbox_seen(request)
-    return response
-
-
-@router.get("/outbox/{email_id}")
-def outbox_email(request: Request, email_id: int, _=Depends(auth.require_user)):
-    email = outbox.get(store, email_id)
-    if email is None:
+@router.api_route("/demo/goto/{step_id}", methods=["GET", "POST"])
+def demo_goto(request: Request, step_id: str):
+    """« Y aller » du guide : prend le bon compte, puis ouvre la page de l'étape (ou avance l'horloge)."""
+    step = guide.STEPS_BY_ID.get(step_id)
+    if step is None:
         raise HTTPException(status_code=404)
-    return render(request, "portal/_email.html", selected=email, selected_html=render_email(email))
+    if step.user:
+        auth.login(request, store.user(step.user))
+    if step.action:
+        if request.method != "POST":
+            raise HTTPException(status_code=405)
+        _advance(request)
+        return RedirectResponse("/app/collect/emails", status_code=303)
+    if step.url is None:
+        raise HTTPException(status_code=404)
+    return RedirectResponse(step.url(), status_code=303)
 
 
 # --- portail -----------------------------------------------------------------
 
 @router.get("")
 def home(request: Request, user: dict = Depends(auth.require_user)):
-    activity = portal_activity(store, user, permissions.user_accesses(user), clock.today())
-    return render(request, "portal/home.html", activity=activity)
+    badges = tile_badges(store, user, permissions.user_accesses(user))
+    return render(request, "portal/home.html", badges=badges)
 
 
 # --- administration ----------------------------------------------------------

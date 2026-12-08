@@ -22,21 +22,22 @@ def test_sent_email_appears_and_reset_empties_the_outbox(login):
     assert email["sent_on"] == clock.today()
 
     client = login("julie.robert")
-    page = client.get("/app/outbox").text
+    page = client.get("/app/collect/emails").text
     assert "Marc Delorme" in page and "réellement envoyé" in page
-    assert "marc@bati-sud.example" in client.get(f"/app/outbox/{email['id']}").text
+    assert "marc@bati-sud.example" in client.get(f"/app/collect/emails/{email['id']}").text
 
     store.reset()
     assert email not in store.outbox and clock.today() == clock.base_today()
 
 
-def test_unread_counter_in_header(login):
+def test_unread_counter_on_collect_dashboard(login):
     client = login("julie.robert")
-    assert 'class="badge"' not in client.get("/app").text
+    client.get("/app/collect/emails")
+    assert 'class="badge">1<' not in client.get("/app/collect").text
     send_test_email()
-    assert 'class="badge">1<' in client.get("/app").text
-    client.get("/app/outbox")  # la visite marque les e-mails comme vus
-    assert 'class="badge"' not in client.get("/app").text
+    assert 'class="badge">1<' in client.get("/app/collect").text
+    client.get("/app/collect/emails")  # la visite marque les e-mails comme vus
+    assert 'class="badge">1<' not in client.get("/app/collect").text
 
 
 def test_clock_advance_and_reset(login):
@@ -50,8 +51,8 @@ def test_clock_advance_and_reset(login):
 def test_advance_route_moves_the_clock_and_comes_back(login):
     client = login("karim.benali")
     start = clock.today()
-    response = client.post("/app/demo/advance", data={"next": "/app/outbox"}, follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == "/app/outbox"
+    response = client.post("/app/demo/advance", data={"next": "/app/collect/emails"}, follow_redirects=False)
+    assert response.status_code == 303 and response.headers["location"] == "/app/collect/emails"
     assert clock.today() == start + timedelta(days=30)
     assert "+30 j" in client.get("/app").text
     # Une redirection vers l'extérieur est refusée

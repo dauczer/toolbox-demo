@@ -21,9 +21,9 @@ class Tool:
     # Chargement des données de l'outil dans l'état en mémoire, « module:fonction » appelée avec
     # (store, date de référence) au démarrage et à chaque « Réinitialiser la démo ».
     on_reset: str | None = None
-    # Bandeau d'activité du portail, « module:fonction » appelée avec (store, user, today) et qui renvoie
-    # des éléments {icon, tone, value, label, url}.
-    activity: str | None = None
+    # Pastille sur la tuile du portail, « module:fonction » appelée avec (store, user, access) et qui renvoie
+    # {n, label} (clé i18n avec {n}) ou None.
+    badge: str | None = None
 
     @property
     def url(self) -> str:
@@ -37,14 +37,13 @@ TOOLS: tuple[Tool, ...] = (
         roles=("viewer", "reviewer", "manager"),
         daily_job="app.tools.collect.service:run_reminders",
         on_reset="app.tools.collect.service:load",
-        activity="app.tools.collect.service:portal_activity",
+        badge="app.tools.collect.service:tile_badge",
     ),
     Tool(
         "reports",
         icon="file-text",
         roles=("viewer", "editor"),
         on_reset="app.tools.reports.service:load",
-        activity="app.tools.reports.service:portal_activity",
     ),
     Tool("deadlines", icon="clock", active=False),
     Tool("excel_merge", icon="table", active=False),
@@ -81,10 +80,12 @@ def run_daily_jobs(store, days: list[date]) -> list:
     return done
 
 
-def portal_activity(store, user: dict, accesses: dict, today: date) -> list[dict]:
-    """Éléments du bandeau d'activité du portail, pour les outils auxquels l'utilisateur a accès."""
-    items = []
+def tile_badges(store, user: dict, accesses: dict) -> dict[str, dict]:
+    """Pastilles des tuiles du portail (ex. « 2 à valider »), pour les outils auxquels l'utilisateur a accès."""
+    badges = {}
     for tool in ACTIVE_TOOLS:
-        if tool.activity and tool.id in accesses:
-            items.extend(_resolve(tool.activity)(store, user, today))
-    return items
+        if tool.badge and tool.id in accesses:
+            badge = _resolve(tool.badge)(store, user, accesses[tool.id])
+            if badge:
+                badges[tool.id] = badge
+    return badges
