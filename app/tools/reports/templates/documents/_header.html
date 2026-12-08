@@ -1,4 +1,7 @@
 <div class="doc-header">
-  <div class="doc-logo">{{ company }}</div>
+  <div class="doc-logo">
+    {% if identity.logo %}<img src="{{ identity.logo }}" alt="{{ company }}">
+    {% else %}<span class="doc-logo-mark">{{ company[:1] }}</span><span class="doc-logo-text">{{ company }}</span>{% endif %}
+  </div>
   <div class="doc-header-meta">{{ meta }}</div>
 </div>

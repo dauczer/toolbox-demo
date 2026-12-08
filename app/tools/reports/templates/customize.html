@@ -1,0 +1,147 @@
+{% extends "app_base.html" %}
+{% block page_title %}{{ t('reports.customize.title') }} · {{ template.name|loc }}{% endblock %}
+{% block head %}<style>{% include "reports/documents/document.css" %}</style>{% endblock %}
+{% block content %}
+<a class="back-link" href="/app/reports/{{ template.id }}">{{ icon('arrow-left', 14) }} {{ template.name|loc }}</a>
+<div class="page-head">
+  <div>
+    <span class="page-icon" style="--tile-h: 300">{{ icon('palette', 24) }}</span>
+    <h1>{{ t('reports.customize.title') }}</h1>
+    <p>{{ t('reports.customize.subtitle', name=template.name|loc) }}</p>
+  </div>
+</div>
+
+<div class="customize-layout">
+  <form id="customize-form" class="customize-form" method="post" action="/app/reports/{{ template.id }}/customize"
+        hx-post="/app/reports/{{ template.id }}/customize/preview" hx-trigger="input changed delay:350ms, change"
+        hx-target="#customize-preview" hx-sync="this:replace" hx-indicator="#customize-preview">
+
+    {# --- Identité : commune à tous les documents --- #}
+    <section class="panel customize-panel" data-tour-step="1" data-tour-text="{{ t('tour.customize.identity') }}">
+      <h2 class="panel-title">{{ icon('building', 17) }} {{ t('reports.customize.identity') }}</h2>
+      <p class="panel-intro">{{ t('reports.customize.identity_note') }}</p>
+
+      <div class="field">
+        <span class="field-label">{{ t('reports.customize.logo') }}</span>
+        <div class="logo-field" x-data="logoField({{ (identity.logo or '')|tojson|forceescape }}, {{ logo_max_kb }}, {{ t('reports.error.logo_format')|tojson|forceescape }}, {{ t('reports.error.logo_size', max=logo_max_kb)|tojson|forceescape }})">
+          <input type="hidden" name="logo" :value="logo">
+          <span class="logo-preview" :class="logo && 'has-logo'">
+            <template x-if="logo"><img :src="logo" alt=""></template>
+            <template x-if="!logo"><span>{{ icon('image', 20) }}</span></template>
+          </span>
+          <div class="logo-actions">
+            <label class="btn btn-sm">{{ icon('upload', 14) }} {{ t('reports.customize.logo_upload') }}
+              <input type="file" accept="image/png,image/jpeg" class="sr-only" @change.stop="read($event)">
+            </label>
+            <button type="button" class="btn btn-sm btn-ghost" x-show="logo" x-cloak @click="clear()">{{ icon('trash', 14) }} {{ t('reports.customize.logo_remove') }}</button>
+          </div>
+          <p class="field-hint">{{ t('reports.customize.logo_hint', max=logo_max_kb) }}</p>
+          <p class="field-error" x-show="error" x-text="error" x-cloak></p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">{{ t('reports.customize.logo_text') }}</span>
+        <input type="text" name="logo_text" value="{{ identity.logo_text }}" maxlength="40" required>
+      </label>
+
+      <div class="field" x-data="{ color: {{ identity.color|tojson|forceescape }} }">
+        <span class="field-label">{{ t('reports.customize.color') }}</span>
+        <input type="hidden" name="color" :value="color">
+        <div class="swatches" role="radiogroup" aria-label="{{ t('reports.customize.color') }}">
+          {% for swatch in swatches %}
+          <button type="button" class="swatch" style="--swatch: {{ swatch }}" :class="color === '{{ swatch }}' && 'is-active'"
+                  role="radio" :aria-checked="color === '{{ swatch }}'" aria-label="{{ swatch }}"
+                  @click="color = '{{ swatch }}'; formChanged($el)">{{ icon('check', 14) }}</button>
+          {% endfor %}
+          <label class="swatch swatch-custom" title="{{ t('reports.customize.color_custom') }}" :style="`--swatch: ${color}`">
+            <input type="color" x-model="color" @change="formChanged($el)" aria-label="{{ t('reports.customize.color_custom') }}">
+            {{ icon('plus', 14) }}
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">{{ t('reports.customize.font') }}</span>
+        <div class="font-choices">
+          {% for key, family in fonts.items() %}
+          <label class="font-choice">
+            <input type="radio" name="heading_font" value="{{ key }}" {% if identity.heading_font == key %}checked {% endif %}>
+            <span class="font-sample" style="font-family: {{ family }}">Aa</span>
+            <small>{{ t('reports.customize.font_' ~ key) }}</small>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {# --- Textes du document --- #}
+    <section class="panel customize-panel" data-tour-step="2" data-tour-text="{{ t('tour.customize.texts') }}">
+      <h2 class="panel-title">{{ icon('type', 17) }} {{ t('reports.customize.texts') }}</h2>
+      {% for key in template.texts %}
+      <label class="field">
+        <span class="field-label">{{ t('reports.text.' ~ key) }}</span>
+        {% if key in ('intro', 'comment', 'purpose') %}
+        <textarea name="text_{{ key }}" rows="3">{{ texts[key] }}</textarea>
+        {% else %}
+        <input type="text" name="text_{{ key }}" value="{{ texts[key] }}">
+        {% endif %}
+      </label>
+      {% endfor %}
+    </section>
+
+    {# --- Contenu : sections et colonnes --- #}
+    <section class="panel customize-panel" data-tour-step="3" data-tour-text="{{ t('tour.customize.content') }}">
+      <h2 class="panel-title">{{ icon('layout', 17) }} {{ t('reports.customize.content') }}</h2>
+      <span class="field-label">{{ t('reports.customize.sections') }}</span>
+      {% set section_items = [] %}
+      {% for s in settings.sections %}{% set _ = section_items.append({'id': s.id, 'visible': s.visible, 'label': t('reports.section.' ~ s.id)}) %}{% endfor %}
+      <ul class="section-list" x-data="sectionList({{ section_items|tojson|forceescape }})">
+        <template x-for="(item, i) in items" :key="item.id">
+          <li class="section-item" :class="!item.visible && 'is-off'">
+            <input type="hidden" name="section_order" :value="item.id">
+            <label class="check"><input type="checkbox" name="section_visible" :value="item.id" x-model="item.visible"> <span x-text="item.label"></span></label>
+            <span class="section-move">
+              <button type="button" class="icon-btn" :disabled="i === 0" @click="move(i, -1)" aria-label="{{ t('reports.customize.up') }}">{{ icon('arrow-up', 15) }}</button>
+              <button type="button" class="icon-btn" :disabled="i === items.length - 1" @click="move(i, 1)" aria-label="{{ t('reports.customize.down') }}">{{ icon('arrow-down', 15) }}</button>
+            </span>
+          </li>
+        </template>
+      </ul>
+
+      {% if settings.columns %}
+      <span class="field-label">{{ t('reports.customize.columns') }}</span>
+      <div class="column-choices">
+        {% for column in settings.columns %}
+        <label class="check-chip">
+          <input type="checkbox" name="column_visible" value="{{ column.id }}" {% if column.visible %}checked {% endif %}>
+          <span>{{ t(('doc.activity.' if template.id == 'monthly_activity' else 'reports.column.') ~ column.id) }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <div class="customize-actions">
+      <button type="submit" class="btn btn-primary btn-lg">{{ icon('check', 17) }} {{ t('common.save') }}</button>
+      <button type="submit" form="reset-form" class="btn btn-ghost">{{ icon('refresh', 15) }} {{ t('reports.customize.reset') }}</button>
+    </div>
+
+    <div class="callout custom-offer">
+      {{ icon('sparkles', 18) }}
+      <span><strong>{{ t('reports.customize.offer_title') }}</strong><br>{{ t('reports.customize.offer_text') }}</span>
+    </div>
+  </form>
+  <form id="reset-form" method="post" action="/app/reports/{{ template.id }}/customize/reset" hidden></form>
+
+  <section class="customize-preview-col">
+    <div class="preview-bar">
+      <span class="muted small row-tight"><span class="live-dot"></span> {{ t('reports.customize.live') }}</span>
+      <a class="btn btn-sm" href="/app/reports/{{ template.id }}">{{ icon('download', 14) }} {{ t('reports.customize.go_generate') }}</a>
+    </div>
+    <div id="customize-preview" class="customize-preview">
+      {% include "reports/_customize_preview.html" %}
+    </div>
+  </section>
+</div>
+{% endblock %}

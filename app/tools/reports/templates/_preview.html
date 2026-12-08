@@ -1,9 +1,9 @@
 <div class="preview-bar">
-  <span class="muted small row-tight">{{ icon('eye', 15) }} {{ t('reports.preview') }}</span>
+  <span class="muted small row-tight">{{ icon('eye', 15) }} {{ t('reports.preview') }}{% if upload is defined %} · {{ upload.name }}{% endif %}</span>
   <a class="btn btn-primary" href="/app/reports/{{ template.id }}/pdf?{{ query }}" download>{{ icon('download', 16) }} {{ t('reports.download') }}</a>
 </div>
 <div class="paper preview-paper">
-  <div class="doc">
+  <div class="doc" style="{{ doc_style }}">
     {% include body_template %}
     {% include "reports/documents/_footer.html" %}
   </div>

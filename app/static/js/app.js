@@ -1,5 +1,9 @@
 // Petit script maison : toasts, réglages HTMX, ouverture de modale par l'URL, reset de la démo.
 
+// Prévient le formulaire parent qu'une valeur a changé hors d'un champ natif (aperçu en direct).
+window.formChanged = (el) =>
+  requestAnimationFrame(() => el.closest("form")?.dispatchEvent(new Event("change", { bubbles: true })));
+
 document.addEventListener("alpine:init", () => {
   Alpine.data("toaster", () => ({
     toasts: [],
@@ -36,6 +40,40 @@ document.addEventListener("alpine:init", () => {
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
+    },
+  }));
+
+  // Personnalisation des rapports : logo lu dans le navigateur (data URL vérifiée par le serveur).
+  Alpine.data("logoField", (initial = "", maxKb = 500, errFormat = "", errSize = "") => ({
+    logo: initial,
+    error: "",
+    read(event) {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      this.error = "";
+      if (!["image/png", "image/jpeg"].includes(file.type)) return (this.error = errFormat);
+      if (file.size > maxKb * 1024) return (this.error = errSize);
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.logo = reader.result;
+        formChanged(this.$el);
+      };
+      reader.readAsDataURL(file);
+    },
+    clear() {
+      this.logo = "";
+      formChanged(this.$el);
+    },
+  }));
+
+  // Sections d'un document : affichées ou non, et dans quel ordre (flèches haut / bas).
+  Alpine.data("sectionList", (items = []) => ({
+    items,
+    move(index, delta) {
+      const [item] = this.items.splice(index, 1);
+      this.items.splice(index + delta, 0, item);
+      formChanged(this.$el);
     },
   }));
 

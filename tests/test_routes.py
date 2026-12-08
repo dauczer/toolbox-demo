@@ -30,7 +30,7 @@ def test_portal_shows_only_accessible_tools(login):
 def test_viewer_gets_403_on_editor_action(login):
     client = login("julie.robert")
     assert client.get("/app/reports/monthly_activity").status_code == 200
-    response = client.get("/app/reports/monthly_activity/edit")
+    response = client.get("/app/reports/monthly_activity/customize")
     assert response.status_code == 403
     assert "Contactez votre administrateur" in response.text
     month = reports.available_months(store)[0].strftime("%Y-%m")
@@ -40,7 +40,7 @@ def test_viewer_gets_403_on_editor_action(login):
 
 def test_editor_can_open_template_editor_and_download_pdf(login):
     client = login("karim.benali")
-    assert client.get("/app/reports/monthly_activity/edit").status_code == 200
+    assert client.get("/app/reports/monthly_activity/customize").status_code == 200
     month = reports.available_months(store)[0].strftime("%Y-%m")
     response = client.get(f"/app/reports/monthly_activity/pdf?agency=annecy&month={month}")
     assert response.headers["content-type"] == "application/pdf"
@@ -57,14 +57,23 @@ def test_admin_is_superadmin_only(login):
 
 
 def test_demo_scenario_group_grant_changes_julie(login):
-    """Claire passe le groupe Administratif en éditeur des rapports → Julie devient éditrice."""
-    assert login("julie.robert").get("/app/reports/monthly_activity/edit").status_code == 403
+    """Scénario §17 : Claire passe le groupe Administratif en gestionnaire de la collecte → Julie a les réglages."""
+    assert login("julie.robert").get("/app/collect/settings").status_code == 403
     response = login("claire.martin").post(
+        "/app/admin/assignments",
+        data={"subject_type": "group", "subject_id": "administratif", "tool_id": "collect", "role": "manager"},
+    )
+    assert response.status_code == 200 and "HX-Trigger" in response.headers
+    assert login("julie.robert").get("/app/collect/settings").status_code == 200
+
+
+def test_group_grant_makes_julie_report_editor(login):
+    assert login("julie.robert").get("/app/reports/monthly_activity/customize").status_code == 403
+    login("claire.martin").post(
         "/app/admin/assignments",
         data={"subject_type": "group", "subject_id": "administratif", "tool_id": "reports", "role": "editor"},
     )
-    assert response.status_code == 200 and "HX-Trigger" in response.headers
-    assert login("julie.robert").get("/app/reports/monthly_activity/edit").status_code == 200
+    assert login("julie.robert").get("/app/reports/monthly_activity/customize").status_code == 200
 
 
 def test_superadmin_cannot_demote_themselves(login):

@@ -2,12 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.store import store
+from app.i18n import set_lang
 from app.main import app
 
 
 @pytest.fixture(autouse=True)
 def fresh_state():
-    """Chaque test repart des données de démo."""
+    """Chaque test repart des données de démo, en français."""
+    set_lang("fr")
     store.reset()
     yield
     store.reset()

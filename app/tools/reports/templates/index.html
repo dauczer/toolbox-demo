@@ -1,6 +1,7 @@
 {% extends "app_base.html" %}
 {% from "components/source_badge.html" import source_badge %}
 {% block page_title %}{{ t('tools.reports.name') }}{% endblock %}
+{% block head %}<style>{% include "reports/documents/document.css" %}</style>{% endblock %}
 {% block content %}
 <a class="back-link" href="/app">{{ icon('arrow-left', 14) }} {{ t('common.back_to_portal') }}</a>
 <div class="page-head">
@@ -12,19 +13,26 @@
   <div class="page-head-actions">{{ source_badge('reports') }}</div>
 </div>
 
-<div class="tiles">
+<div class="template-cards" data-tour-step="1" data-tour-text="{{ t('tour.reports.cards') }}">
   {% for template in report_templates %}
-  <a class="tile tile-reports" href="/app/reports/{{ template.id }}" style="--i: {{ loop.index0 }}">
-    <span class="tile-icon">{{ icon(template.icon, 22) }}</span>
-    <span class="tile-body">
-      <strong>{{ template.name|loc }}</strong>
-      <small>{{ template.description|loc }}</small>
-    </span>
-    <span class="tile-foot">
-      <span class="chip">PDF</span>
-      <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
-    </span>
-  </a>
+  {% set thumb = thumbnails.get(template.id) %}
+  <article class="template-card" style="--i: {{ loop.index0 }}">
+    <a class="template-thumb" href="/app/reports/{{ template.id }}" tabindex="-1" aria-hidden="true">
+      {% if thumb %}
+      <div class="thumb-page"><div class="doc" style="{{ thumb.style }}">{{ thumb.html }}</div></div>
+      {% endif %}
+    </a>
+    <div class="template-card-body">
+      <span class="template-card-icon">{{ icon(template.icon, 18) }}</span>
+      <span class="template-card-kicker">{{ icon('table' if 'file' in template.params else 'database', 13) }} {{ t('reports.source.' ~ ('file' if 'file' in template.params else 'data')) }}</span>
+      <h2><a href="/app/reports/{{ template.id }}">{{ template.name|loc }}</a></h2>
+      <p>{{ template.description|loc }}</p>
+      <div class="template-card-foot">
+        {% if is_editor %}<a class="btn btn-sm btn-ghost" href="/app/reports/{{ template.id }}/customize">{{ icon('palette', 14) }} {{ t('reports.customize.button') }}</a>{% endif %}
+        <a class="btn btn-sm" href="/app/reports/{{ template.id }}">{{ t('reports.generate') }} {{ icon('arrow-right', 14) }}</a>
+      </div>
+    </div>
+  </article>
   {% endfor %}
 </div>
 {% endblock %}

@@ -1,65 +1,121 @@
-/* Feuille des documents : utilisée par l'aperçu (dans la page) et par le PDF (WeasyPrint). */
+/* Feuille des documents : utilisée par l'aperçu (dans la page) et par le PDF (WeasyPrint).
+   Personnalisation par variables posées sur .doc : --doc-accent (+ teintes) et --doc-heading. */
 @page {
   size: A4;
-  margin: 18mm 16mm 20mm;
+  margin: 17mm 16mm 20mm;
   @bottom-center { content: element(doc-footer); width: 100%; }
 }
 .doc {
-  --doc-accent: #46608f;
-  --doc-ink: #1b2333;
-  --doc-muted: #6b7385;
-  --doc-line: #e3e6ec;
-  font-family: "Helvetica Neue", "Liberation Sans", Arial, "DejaVu Sans", sans-serif;
+  --doc-accent: #c2410c;
+  --doc-accent-soft: #f9ece7;
+  --doc-accent-muted: #ecc0ae;
+  --doc-accent-strong: #9a3510;
+  --doc-heading: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --doc-heading-weight: 700;
+  --doc-ink: #1d1c1a;
+  --doc-muted: #6f6a62;
+  --doc-line: #e6e2dc;
+  font-family: "Inter", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
   color: var(--doc-ink);
-  font-size: 10.5pt;
+  font-size: 10pt;
   line-height: 1.5;
 }
 .doc table { border-collapse: collapse; width: 100%; margin: 0; }
 .doc td, .doc th { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 .doc p { margin: 0 0 8pt; color: inherit; }
 
-.doc-header { display: table; width: 100%; border-bottom: 1.5pt solid var(--doc-ink); padding-bottom: 8pt; margin-bottom: 22pt; }
-.doc-logo { display: table-cell; font-size: 17pt; font-weight: 800; letter-spacing: -0.4pt; }
-.doc-logo::after { content: "."; color: var(--doc-accent); }
-.doc-header-meta { display: table-cell; text-align: right; vertical-align: bottom; font-size: 8pt; text-transform: uppercase; letter-spacing: 1pt; color: var(--doc-muted); }
+/* En-tête : logo (image ou texte) et filet à la couleur de l'entreprise */
+.doc-header { display: table; width: 100%; border-bottom: 2pt solid var(--doc-accent); padding-bottom: 9pt; margin-bottom: 24pt; }
+.doc-logo { display: table-cell; vertical-align: middle; font-family: var(--doc-heading); font-size: 15pt; font-weight: var(--doc-heading-weight); letter-spacing: -0.3pt; color: var(--doc-ink); }
+.doc-logo img { max-height: 34pt; max-width: 170pt; display: block; }
+.doc-logo-mark {
+  display: inline-block;
+  width: 22pt;
+  height: 22pt;
+  line-height: 22pt;
+  margin-right: 7pt;
+  border-radius: 6pt;
+  background: var(--doc-accent);
+  color: white;
+  text-align: center;
+  font-size: 12pt;
+  vertical-align: middle;
+}
+.doc-logo-text { vertical-align: middle; }
+.doc-header-meta { display: table-cell; text-align: right; vertical-align: middle; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2pt; color: var(--doc-accent-strong); }
 
-.doc-title { font-size: 20pt; line-height: 1.2; margin: 0 0 3pt; font-weight: 700; letter-spacing: -0.3pt; color: var(--doc-ink); }
-.doc-subtitle { color: var(--doc-muted); font-size: 11pt; margin-bottom: 18pt !important; }
-.doc-h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: 0.8pt; color: var(--doc-muted); margin: 20pt 0 8pt; font-weight: 600; }
+.doc-title { font-family: var(--doc-heading); font-size: 21pt; line-height: 1.15; margin: 0 0 4pt; font-weight: var(--doc-heading-weight); letter-spacing: -0.4pt; color: var(--doc-ink); }
+.doc-subtitle { color: var(--doc-muted); font-size: 10.5pt; margin-bottom: 14pt !important; }
+.doc-intro { font-size: 10pt; color: #3d3a36 !important; max-width: 92%; margin-bottom: 16pt !important; }
+.doc-section { margin-top: 20pt; page-break-inside: avoid; }
+.doc-section.is-table { page-break-inside: auto; }  /* un long tableau continue sur la page suivante */
+.doc .data thead { display: table-header-group; }
+.doc .data tr { page-break-inside: avoid; }
+.doc-h2 { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.9pt; color: var(--doc-muted); margin: 0 0 8pt; font-weight: 650; }
 
-.doc .kpis { border-spacing: 0; table-layout: fixed; }
-.doc .kpis td { border: 0.75pt solid var(--doc-line); padding: 9pt 10pt; vertical-align: top; }
-.kpi-label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--doc-muted); }
-.kpi-value { font-size: 15pt; font-weight: 700; margin: 2pt 0 1pt; white-space: nowrap; }
-.kpi-trend { font-size: 8pt; color: var(--doc-muted); }
+/* Indicateurs */
+.doc .kpis { border-spacing: 0; table-layout: fixed; margin-top: 4pt; }
+.doc .kpis td { border: 0.75pt solid var(--doc-line); border-top: 2.5pt solid var(--doc-accent); padding: 9pt 10pt 8pt; vertical-align: top; }
+.doc .kpis td + td { border-left: 0; }
+.doc .kpis td.kpi-alert { border-top-color: #b4483c; }
+.kpi-label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--doc-muted); }
+.kpi-value { font-family: var(--doc-heading); font-size: 16pt; font-weight: var(--doc-heading-weight); margin: 3pt 0 1pt; white-space: nowrap; letter-spacing: -0.3pt; }
+.kpi-trend { font-size: 7.5pt; color: var(--doc-muted); }
 .trend { font-weight: 700; }
 .trend.up { color: #2f7d5b; }
 .trend.down { color: #b4483c; }
 
+/* Graphique en barres verticales */
 .doc .chart { table-layout: fixed; }
 .doc .chart-bars td { vertical-align: bottom; text-align: center; padding: 0 9pt; border-bottom: 0.75pt solid var(--doc-ink); }
-.chart-value { font-size: 8pt; color: var(--doc-muted); margin-bottom: 3pt; }
-.bar { background: #c9d2e3; border-radius: 2pt 2pt 0 0; }
+.chart-value { font-size: 7.5pt; color: var(--doc-muted); margin-bottom: 3pt; }
+.bar { background: var(--doc-accent-muted); border-radius: 2pt 2pt 0 0; }
 .bar.selected { background: var(--doc-accent); }
-.doc .chart-labels td { text-align: center; font-size: 8pt; color: var(--doc-muted); padding-top: 4pt; }
+.doc .chart-labels td { text-align: center; font-size: 7.5pt; color: var(--doc-muted); padding-top: 4pt; }
 .doc .chart-labels td.selected { color: var(--doc-ink); font-weight: 700; }
 
-.doc .data th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: var(--doc-muted); font-weight: 600; padding: 5pt 6pt; border-bottom: 0.75pt solid var(--doc-ink); }
-.doc .data td { padding: 5.5pt 6pt; border-bottom: 0.5pt solid var(--doc-line); }
-.doc .data .num { text-align: right; font-variant-numeric: tabular-nums; }
-.doc .data tr.selected td { background: #eef1f7; font-weight: 700; }
-.doc-note { margin-top: 14pt !important; font-size: 8pt; color: var(--doc-muted) !important; }
+/* Barres horizontales (avancement) */
+.doc .hbars td { padding: 3pt 0; vertical-align: middle; }
+.doc .hbar-label { width: 42%; padding-right: 10pt !important; font-size: 8.5pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+.doc .hbar-track { background: #f1eee9; border-radius: 3pt; height: 9pt; }
+.hbar { height: 9pt; border-radius: 3pt; background: var(--doc-accent); }
+.hbar.status-late { background: #c0533f; }
+.hbar.status-not_started { background: var(--doc-accent-muted); }
+.doc .hbar-value { width: 12%; text-align: right; font-size: 8.5pt; font-weight: 650; font-variant-numeric: tabular-nums; }
 
+/* Tableaux */
+.doc .data th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.5pt; color: var(--doc-muted); font-weight: 650; padding: 5pt 6pt; border-bottom: 0.75pt solid var(--doc-ink); }
+.doc .data td { padding: 5.5pt 6pt; border-bottom: 0.5pt solid var(--doc-line); vertical-align: top; }
+.doc .data .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doc .data tr.selected td { background: var(--doc-accent-soft); font-weight: 700; }
+.doc .data-compact { font-size: 8pt; }
+.doc .data-compact td { padding: 4.5pt 5pt; }
+.doc .data-compact th { padding: 4.5pt 5pt; font-size: 6.8pt; }
+.doc .data .site-name { font-weight: 600; }
+.doc .data .nowrap { white-space: nowrap; }
+.doc .data .month { white-space: nowrap; }
+.doc .data tr.row-late td { background: #fbf1ef; }
+.doc .data td.over { color: #b4483c; font-weight: 700; }
+.doc-status { display: inline-block; padding: 1pt 5pt; border-radius: 8pt; font-size: 7pt; font-weight: 650; white-space: nowrap; background: #efede9; color: #5d5850; }
+.doc-status.status-in_progress { background: var(--doc-accent-soft); color: var(--doc-accent-strong); }
+.doc-status.status-late { background: #f8e1dc; color: #9b3527; }
+.doc-status.status-done { background: #e1f1e8; color: #23684a; }
+
+.doc-comment p { padding: 9pt 11pt; border-left: 2.5pt solid var(--doc-accent); background: var(--doc-accent-soft); font-size: 9.5pt; }
+.doc-note { margin-top: 16pt !important; font-size: 7.5pt; color: var(--doc-muted) !important; }
+
+/* Attestation */
 .certificate-title { text-align: center; margin: 46pt 0 40pt; text-transform: uppercase; letter-spacing: 1.5pt; font-size: 17pt; }
-.certificate-body { font-size: 11.5pt; line-height: 1.8; }
+.certificate-body { font-size: 11pt; line-height: 1.8; }
 .certificate-body p { margin-bottom: 14pt; }
-.certificate-name { text-align: center; font-size: 15pt; font-weight: 700; margin: 18pt 0 !important; }
-.certificate-sign { margin-top: 46pt; margin-left: 55%; font-size: 10.5pt; }
-.signature { font-family: "Snell Roundhand", "Apple Chancery", "URW Chancery L", "Z003", cursive; font-style: italic; font-size: 22pt; color: #27375c; margin: 14pt 0 2pt !important; transform: rotate(-3deg); }
+.certificate-name { text-align: center; font-family: var(--doc-heading); font-size: 15pt; font-weight: var(--doc-heading-weight); margin: 18pt 0 !important; }
+.certificate-sign { margin-top: 46pt; margin-left: 55%; font-size: 10pt; }
+.signature { font-family: "Instrument Serif", "Snell Roundhand", "Apple Chancery", cursive; font-style: italic; font-size: 24pt; color: var(--doc-accent-strong); margin: 12pt 0 2pt !important; transform: rotate(-3deg); }
 .signatory { border-top: 0.5pt solid var(--doc-line); padding-top: 5pt; color: var(--doc-muted) !important; }
 .signatory strong { color: var(--doc-ink); }
 
-.doc-footer { position: running(doc-footer); display: table; width: 100%; font-size: 8pt; color: var(--doc-muted); border-top: 0.5pt solid var(--doc-line); padding-top: 5pt; }
+/* Pied de page (répété sur chaque page du PDF) */
+.doc-footer { position: running(doc-footer); display: table; width: 100%; font-size: 7.5pt; color: var(--doc-muted); border-top: 0.5pt solid var(--doc-line); padding-top: 5pt; }
 .doc-footer > span { display: table-cell; }
-.doc-footer > span:last-child { text-align: right; }
+.doc-footer > span:last-child { text-align: right; white-space: nowrap; }
 .page-number::after { content: counter(page) " / " counter(pages); }

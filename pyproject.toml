@@ -12,6 +12,7 @@ dependencies = [
     # requis par Starlette : cookie de session signé / formulaires
     "itsdangerous>=2.2",
     "python-multipart>=0.0.9",
+    "openpyxl>=3.1.5",
 ]
 
 [dependency-groups]

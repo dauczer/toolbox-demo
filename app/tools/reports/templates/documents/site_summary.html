@@ -1,0 +1,83 @@
+{% set meta = t('doc.sites.kicker') %}
+{% include "reports/documents/_header.html" %}
+
+<h1 class="doc-title">{{ texts.title }}</h1>
+<p class="doc-subtitle">{{ t('doc.sites.subtitle', file=upload.name, n=totals.count) }}</p>
+{% if texts.intro %}<p class="doc-intro">{{ texts.intro }}</p>{% endif %}
+
+{% macro status(value) %}<span class="doc-status status-{{ value }}">{{ t('doc.sites.status.' ~ value) }}</span>{% endmacro %}
+
+{% for section in sections %}
+{% if section == 'kpis' %}
+<table class="kpis">
+  <tr>
+    <td>
+      <div class="kpi-label">{{ t('doc.sites.kpi.active') }}</div>
+      <div class="kpi-value">{{ totals.active }}</div>
+      <div class="kpi-trend">{{ t('doc.sites.kpi.of_total', n=totals.count) }}</div>
+    </td>
+    <td>
+      <div class="kpi-label">{{ t('doc.sites.kpi.progress') }}</div>
+      <div class="kpi-value">{{ totals.progress|fmt_number }} %</div>
+      <div class="kpi-trend">{{ t('doc.sites.kpi.progress_hint') }}</div>
+    </td>
+    <td>
+      <div class="kpi-label">{{ t('doc.sites.kpi.spent') }}</div>
+      <div class="kpi-value">{{ (totals.spent / 1000000)|fmt_number(1) }} M€</div>
+      <div class="kpi-trend">{{ t('doc.sites.kpi.of_budget', pct=(totals.consumed or 0)|fmt_number, budget=(totals.budget / 1000000)|fmt_number(1)) }}</div>
+    </td>
+    <td class="{{ 'kpi-alert' if totals.late }}">
+      <div class="kpi-label">{{ t('doc.sites.kpi.late') }}</div>
+      <div class="kpi-value">{{ totals.late }}</div>
+      <div class="kpi-trend">{{ t('doc.sites.kpi.late_hint') }}</div>
+    </td>
+  </tr>
+</table>
+{% elif section == 'chart' and chart_sites %}
+<div class="doc-section">
+  <h2 class="doc-h2">{{ t('doc.sites.chart_title') }}</h2>
+  <table class="hbars">
+    {% for site in chart_sites %}
+    <tr>
+      <td class="hbar-label">{{ site.site }}</td>
+      <td class="hbar-track"><div class="hbar status-{{ site.status }}" style="width: {{ [site.progress, 1.5]|max|round(1) }}%"></div></td>
+      <td class="hbar-value">{{ site.progress|fmt_number }} %</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% elif section == 'table' %}
+<div class="doc-section is-table">
+  <h2 class="doc-h2">{{ t('doc.sites.table_title') }}</h2>
+  <table class="data data-compact">
+    <thead>
+      <tr>
+        <th>{{ t('reports.column.site') }}</th>
+        {% for column in columns %}<th class="{{ 'num' if column in ('progress', 'budget', 'spent') }}">{{ t('reports.column.' ~ column) }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for site in sites %}
+      <tr class="{{ 'row-late' if site.status == 'late' }}">
+        <td class="site-name">{{ site.site }}</td>
+        {% for column in columns %}
+        {% if column == 'status' %}<td>{{ status(site.status) }}</td>
+        {% elif column == 'progress' %}<td class="num">{{ site.progress|fmt_number }} %</td>
+        {% elif column in ('budget', 'spent') %}<td class="num {{ 'over' if column == 'spent' and site.spent > site.budget }}">{{ site[column]|fmt_money }}</td>
+        {% elif column == 'end' %}<td class="nowrap">{{ site.end|fmt_date('dd/MM/y') if site.end else '—' }}</td>
+        {% else %}<td>{{ site[column] or '—' }}</td>{% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif section == 'comment' and texts.comment %}
+<div class="doc-section doc-comment">
+  <h2 class="doc-h2">{{ t('doc.comment') }}</h2>
+  <p>{{ texts.comment }}</p>
+</div>
+{% endif %}
+{% endfor %}
+
+<p class="doc-note">{{ t('doc.sites.note') }}</p>

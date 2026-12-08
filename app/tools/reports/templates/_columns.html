@@ -1,0 +1,13 @@
+{# Colonnes attendues dans le fichier de suivi de chantiers #}
+<table class="table table-compact columns-table">
+  <thead><tr><th>{{ t('reports.file.column') }}</th><th>{{ t('reports.file.example') }}</th></tr></thead>
+  <tbody>
+    {% for column in columns %}
+    <tr>
+      <td><strong>{{ t('reports.column.' ~ column.id) }}</strong>{% if column.required %} <span class="required" title="{{ t('reports.file.required') }}">*</span>{% endif %}</td>
+      <td class="muted">{{ t('reports.column_example.' ~ column.id) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="muted small">* {{ t('reports.file.required_note') }}</p>
