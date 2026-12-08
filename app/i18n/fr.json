@@ -22,7 +22,6 @@
   "login.error.unknown": "Ce compte n'existe pas dans la démo. Essayez l'un des comptes ci-dessous.",
   "login.demo_accounts": "Comptes de démo",
   "login.footnote": "En production, chacun se connecte avec son compte Google ou Microsoft. Ici, la connexion est simulée.",
-  "login.prod_badge": "En production",
   "login.prod.title": "La connexion, en production",
   "login.prod.intro": "Dans cette démo, la connexion est simulée. Dans la vraie version, vos équipes se connectent avec ce qu'elles ont déjà :",
   "login.prod.magic_link": "En secours, un lien de connexion envoyé par e-mail à l'adresse professionnelle.",
@@ -761,5 +760,6 @@
   "guide.step.source.title": "D'où viennent les données",
   "guide.step.source.text": "Ouvrez un badge « Source » : il dit ce qui, chez vous, remplacerait les données de démo.",
   "guide.step.english.title": "Changer de langue",
-  "guide.step.english.text": "Changez de langue en haut de la page : textes, e-mails et PDF suivent."
+  "guide.step.english.text": "Changez de langue en haut de la page : textes, e-mails et PDF suivent.",
+  "login.prod_more": "En savoir plus"
 }

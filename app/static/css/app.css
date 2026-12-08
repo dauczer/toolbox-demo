@@ -318,7 +318,8 @@ body.login {
 .demo-account-id small { display: block; color: var(--muted); font-size: var(--fs-xs); }
 .demo-account > .icon { color: var(--faint); transition: transform var(--dur) var(--ease-out), color var(--dur); }
 .demo-account:hover > .icon { color: var(--brand); transform: translateX(3px); }
-.login-foot { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: var(--sp-5); color: var(--muted); font-size: var(--fs-xs); }
+.login-foot { max-width: 460px; margin: var(--sp-5) auto 0; color: var(--muted); font-size: var(--fs-xs); text-align: center; text-wrap: balance; }
+.login-foot .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
 /* --- Page d'erreur ----------------------------------------------------- */
 

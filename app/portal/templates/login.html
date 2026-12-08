@@ -15,9 +15,6 @@
     <section class="login-card">
       <div class="login-head">
         <h1>{{ t('login.title') }}</h1>
-        <button type="button" class="source-badge" @click="$dispatch('open-modal', {value: 'login-prod'})">
-          {{ icon('info', 14) }} {{ t('login.prod_badge') }}
-        </button>
       </div>
       <p class="login-sub">{{ t('login.subtitle', company=config.COMPANY_NAME) }}</p>
 
@@ -37,7 +34,7 @@
         {% endfor %}
       </div>
     </section>
-    <p class="login-foot">{{ icon('sparkles', 14) }} {{ t('login.footnote') }}</p>
+    <p class="login-foot">{{ t('login.footnote') }} <button type="button" class="link-button" @click="$dispatch('open-modal', {value: 'login-prod'})">{{ t('login.prod_more') }}</button></p>
   </div>
 </main>
 

@@ -22,7 +22,6 @@
   "login.error.unknown": "This account does not exist in the demo. Try one of the accounts below.",
   "login.demo_accounts": "Demo accounts",
   "login.footnote": "In production, everyone signs in with their Google or Microsoft account. Here, sign-in is simulated.",
-  "login.prod_badge": "In production",
   "login.prod.title": "Sign-in, in production",
   "login.prod.intro": "In this demo, sign-in is simulated. In the real version, your teams sign in with what they already use:",
   "login.prod.magic_link": "As a fallback, a sign-in link sent by e-mail to the work address.",
@@ -761,5 +760,6 @@
   "guide.step.source.title": "Where the data comes from",
   "guide.step.source.text": "Open a “Source” badge: it tells what, for you, would replace the demo data.",
   "guide.step.english.title": "Switch language",
-  "guide.step.english.text": "Switch language at the top of the page: texts, emails and PDFs follow."
+  "guide.step.english.text": "Switch language at the top of the page: texts, emails and PDFs follow.",
+  "login.prod_more": "Learn more"
 }
