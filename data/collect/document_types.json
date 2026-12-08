@@ -9,6 +9,10 @@
       "fr": "URSSAF",
       "en": "URSSAF"
     },
+    "hint": {
+      "fr": "À télécharger sur votre espace en ligne URSSAF, rubrique « Attestations ».",
+      "en": "Download it from your online URSSAF account, under “Certificates”."
+    },
     "validity_months": 6,
     "formats": [
       "pdf",
@@ -25,6 +29,10 @@
     "short": {
       "fr": "Kbis",
       "en": "Kbis"
+    },
+    "hint": {
+      "fr": "Un extrait de moins de 3 mois, à demander au greffe du tribunal de commerce (infogreffe.fr).",
+      "en": "An extract less than 3 months old, from the commercial court registry (infogreffe.fr)."
     },
     "validity_months": 3,
     "formats": [
@@ -43,6 +51,10 @@
       "fr": "Décennale",
       "en": "Liability"
     },
+    "hint": {
+      "fr": "Votre assureur vous la fournit sur simple demande.",
+      "en": "Your insurer provides it on request."
+    },
     "validity_months": 12,
     "formats": [
       "pdf",
@@ -60,6 +72,10 @@
       "fr": "RIB",
       "en": "Bank"
     },
+    "hint": {
+      "fr": "Au nom de l'entreprise, depuis votre espace bancaire.",
+      "en": "In the company's name, from your online banking."
+    },
     "validity_months": null,
     "formats": [
       "pdf",
@@ -76,6 +92,10 @@
     "short": {
       "fr": "Salariés étr.",
       "en": "Foreign staff"
+    },
+    "hint": {
+      "fr": "La liste des salariés étrangers soumis à autorisation de travail, avec leur nationalité et le numéro de leur titre.",
+      "en": "The list of foreign employees who need a work permit, with their nationality and permit number."
     },
     "validity_months": 6,
     "formats": [

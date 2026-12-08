@@ -32,10 +32,8 @@
     <tr><td>{{ t('collect.sample.company') }}</td><td><strong>{{ tp.name }}</strong></td></tr>
     <tr><td>{{ t('collect.siret') }}</td><td>{{ tp.siret[:3] }} {{ tp.siret[3:6] }} {{ tp.siret[6:9] }} {{ tp.siret[9:] }}</td></tr>
     <tr><td>{{ t('collect.sample.city') }}</td><td>{{ tp.city }}</td></tr>
-    {% if sub %}
-    <tr><td>{{ t('collect.sample.issued') }}</td><td>{{ sub.submitted_on|fmt_date('long') }}</td></tr>
-    {% if sub.expires_on %}<tr><td>{{ t('collect.sample.valid_until') }}</td><td>{{ sub.expires_on|fmt_date('long') }}</td></tr>{% endif %}
-    {% endif %}
+    <tr><td>{{ t('collect.sample.issued') }}</td><td>{{ issued|fmt_date('long') }}</td></tr>
+    {% if valid_until %}<tr><td>{{ t('collect.sample.valid_until') }}</td><td>{{ valid_until|fmt_date('long') }}</td></tr>{% endif %}
   </table>
   <p>{{ t('collect.sample.body') }}</p>
   <p class="note">{{ t('collect.sample.note') }}</p>

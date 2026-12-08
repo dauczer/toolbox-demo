@@ -38,6 +38,49 @@ document.addEventListener("alpine:init", () => {
       requestAnimationFrame(step);
     },
   }));
+
+  // Dépôt d'un fichier (portail du tiers) : glisser-déposer, vérifications avant envoi, progression.
+  Alpine.data("upload", ({ open = false, maxMb = 5, formats = [], units = {}, errFormat = "", errSize = "" } = {}) => ({
+    open,
+    file: null,
+    over: false,
+    sending: false,
+    progress: 0,
+    clientError: "",
+    get size() {
+      if (!this.file) return "";
+      const kb = this.file.size / 1024;
+      return kb >= 1024 ? `${(kb / 1024).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1 })} ${units.mb}` : `${Math.max(1, Math.round(kb))} ${units.kb}`;
+    },
+    pick(event) {
+      this.set(event.target.files[0]);
+    },
+    drop(event) {
+      this.over = false;
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      this.$refs.input.files = transfer.files;
+      this.set(file);
+    },
+    set(file) {
+      this.file = file || null;
+      this.clientError = "";
+      if (file) this.check();
+    },
+    check() {
+      const ext = (this.file.name.split(".").pop() || "").toLowerCase().replace("jpeg", "jpg");
+      if (!formats.includes(ext)) this.clientError = errFormat;
+      else if (this.file.size > maxMb * 1024 * 1024) this.clientError = errSize;
+      return !this.clientError;
+    },
+    reset() {
+      this.file = null;
+      this.clientError = "";
+      if (this.$refs.input) this.$refs.input.value = "";
+    },
+  }));
 });
 
 document.addEventListener("DOMContentLoaded", () => {

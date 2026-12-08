@@ -138,6 +138,7 @@ env = Environment(
                 {
                     "landing": FileSystemLoader(config.APP_DIR / "landing" / "templates"),
                     "portal": FileSystemLoader(config.APP_DIR / "portal" / "templates"),
+                    "public": FileSystemLoader(config.APP_DIR / "public" / "templates"),
                     **_tool_dirs(),
                 }
             ),

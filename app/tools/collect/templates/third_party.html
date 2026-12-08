@@ -23,7 +23,7 @@
     <a class="btn btn-primary btn-lg" href="{{ portal_url }}" target="_blank" rel="noopener">{{ icon('external', 16) }} {{ t('collect.open_portal') }}</a>
     <div class="row-tight">
       <button type="button" class="btn" x-data="{ copied: false }"
-              @click="navigator.clipboard.writeText(new URL('{{ portal_url }}', location.origin).href).then(() => { copied = true; $dispatch('toast', {value: '{{ t('collect.toast.link_copied')|e }}'}); setTimeout(() => copied = false, 2000) })">
+              @click="navigator.clipboard.writeText(new URL('{{ portal_url }}', location.origin).href).then(() => { copied = true; $dispatch('toast', {value: {{ t('collect.toast.link_copied')|tojson|forceescape }}}); setTimeout(() => copied = false, 2000) })">
         <span x-show="!copied">{{ icon('link', 15) }}</span><span x-show="copied" x-cloak>{{ icon('check', 15) }}</span> {{ t('collect.copy_link') }}
       </button>
       {% if is_reviewer %}

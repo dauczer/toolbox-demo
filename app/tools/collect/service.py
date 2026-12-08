@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from itsdangerous import BadSignature, URLSafeSerializer
 
 from app import config
-from app.core import outbox
+from app.core import clock, outbox
 from app.core.clock import add_months
 
 if TYPE_CHECKING:
@@ -600,16 +600,26 @@ def save_rules(store: Store, data: dict) -> dict:
 
 # --- fichiers ----------------------------------------------------------------
 
+def sample_expiry(doc_type: dict, today: date) -> date | None:
+    """Date de validité inscrite sur un document d'exemple tout neuf."""
+    return add_months(today, doc_type["validity_months"]) if doc_type["validity_months"] else None
+
+
 def sample_html(store: Store, sub: dict | None, lang: str, tp: dict | None = None, doc_type: dict | None = None) -> str:
-    """Document d'exemple, clairement marqué comme tel, pour les dépôts du jeu de démo (pas de vrai fichier).
+    """Document d'exemple, clairement marqué comme tel, pour les dépôts du jeu de démo (pas de vrai fichier),
+    ou à télécharger depuis le portail du tiers pour essayer un dépôt.
     En HTML pour l'aperçu dans la page, qui s'affiche dans tous les navigateurs."""
     from app.templating import env
 
     if sub:
         tp = get_third_party(store, sub["third_party_id"])
         doc_type = get_doc_type(store, sub["document_type_id"])
+        issued, valid_until = sub["submitted_on"], sub["expires_on"]
+    else:
+        issued = clock.today()
+        valid_until = sample_expiry(doc_type, issued)
     return env.get_template("collect/sample_document.html").render(
-        lang=lang, sub=sub, tp=tp, doc_type=doc_type, identity=store.identity
+        lang=lang, tp=tp, doc_type=doc_type, issued=issued, valid_until=valid_until, identity=store.identity
     )
 
 
@@ -617,7 +627,7 @@ def sample_pdf(store: Store, sub: dict | None, lang: str, tp: dict | None = None
     """Le même document d'exemple en PDF (WeasyPrint), gardé en cache."""
     from weasyprint import HTML  # import tardif : l'app démarre même sans les libs système
 
-    key = (sub["id"] if sub else f"sample-{tp and tp['id']}-{doc_type and doc_type['id']}", lang)
+    key = (sub["id"] if sub else f"sample-{tp and tp['id']}-{doc_type and doc_type['id']}-{clock.today()}", lang)
     if key not in store.sample_pdfs:
         store.sample_pdfs[key] = HTML(string=sample_html(store, sub, lang, tp, doc_type)).write_pdf()
     return store.sample_pdfs[key]

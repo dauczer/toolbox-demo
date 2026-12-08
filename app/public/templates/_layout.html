@@ -1,0 +1,56 @@
+{# Pages publiques (sans connexion) : aux couleurs de l'entreprise, pas à celles de Toolbox. #}
+{% extends "base.html" %}
+{% from "components/modal.html" import modal %}
+{% block styles %}<link rel="stylesheet" href="/static/css/public.css">{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex">
+<style>:root { --acme: {{ identity.color }}; }</style>
+{% endblock %}
+{% block body_class %}public heading-{{ identity.heading_font }}{% endblock %}
+{% block body %}
+<div class="demo-strip" role="note">
+  <div class="p-wrap demo-strip-inner">
+    <span class="demo-strip-tag">{{ t('header.demo') }}</span>
+    <span class="demo-strip-text">{{ t('public.demo.strip') }}</span>
+    {% if tp is defined %}
+    <a href="/app/collect/third-parties/{{ tp.id }}">{{ icon('arrow-left', 14) }} {{ t('public.demo.back') }}</a>
+    {% endif %}
+  </div>
+</div>
+
+<header class="p-header">
+  <div class="p-wrap p-header-inner">
+    <div class="p-logo">
+      {% if identity.logo %}
+      <img src="{{ identity.logo }}" alt="{{ identity.logo_text }}">
+      {% else %}
+      <span class="p-logo-mark" aria-hidden="true">{{ identity.logo_text[:1] }}</span>
+      <span class="p-logo-text">{{ identity.logo_text }}</span>
+      {% endif %}
+    </div>
+    {% include "components/lang_switch.html" %}
+  </div>
+</header>
+
+<main class="p-wrap p-main">
+  {% block main %}{% endblock %}
+</main>
+
+<footer class="p-footer">
+  <div class="p-wrap p-footer-inner">
+    <button type="button" class="link-btn" @click="$dispatch('open-modal', {value: 'public-security'})">{{ icon('lock', 14) }} {{ t('public.security.link') }}</button>
+    <span class="p-powered">{{ t('public.powered') }} <span class="p-powered-mark">{{ icon('toolbox', 13) }}</span> <strong>{{ config.PRODUCT_NAME }}</strong></span>
+  </div>
+</footer>
+
+{% call modal('public-security', t('public.security.title')) %}
+  <p>{{ t('public.security.intro', company=(tp.name if tp is defined else identity.logo_text)) }}</p>
+  <ul class="check-list">
+    <li>{{ icon('check', 16) }} <span>{{ t('public.security.no_account') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('public.security.upload_only') }}</span></li>
+    <li>{{ icon('check', 16) }} <span>{{ t('public.security.checks') }}</span></li>
+  </ul>
+  <p class="soon-kicker"><span class="chip chip-soon">{{ t('public.security.prod_kicker') }}</span></p>
+  <p>{{ t('public.security.prod') }}</p>
+{% endcall %}
+{% endblock %}
