@@ -97,26 +97,24 @@ def read_table(filename: str, content: bytes) -> tuple[list[str], list[list[Any]
     return headers, rows[1:]
 
 
-# Écran → connecteurs présentés dans la modale (textes : clés i18n source.*)
+# Écran → connecteurs présentés dans la modale (textes : clés i18n source.*). « option » : module payant.
 SOURCE_SCREENS: dict[str, list[dict]] = {
     "portal": [
         {"id": "google_workspace", "icon": "users"},
         {"id": "entra", "icon": "shield"},
-        {"id": "ldap", "icon": "server"},
     ],
     "admin": [
         {"id": "google_workspace", "icon": "users"},
         {"id": "entra", "icon": "shield"},
-        {"id": "ldap", "icon": "server"},
     ],
     "collect": [
         {"id": "instance_storage", "icon": "server"},
         {"id": "company_email", "icon": "mail"},
         {"id": "accounting_import", "icon": "table"},
+        {"id": "ai_check", "icon": "sparkles", "option": True},
     ],
     "reports": [
         {"id": "sql", "icon": "database"},
-        {"id": "warehouse", "icon": "layers"},
         {"id": "files", "icon": "folder"},
         {"id": "rest_api", "icon": "plug"},
     ],

@@ -615,11 +615,15 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--surface-2);
-  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation: rise var(--dur-slow) var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 50ms + 80ms);
 }
 .connector strong { display: block; font-size: var(--fs-sm); color: var(--ink); }
 .connector small { display: block; color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; }
+.connector-option { grid-column: 1 / -1; border-style: dashed; border-color: var(--warn-line); background: var(--warn-soft); }
+.connector-option .icon-tile { background: white; color: var(--warn-ink); }
+.connector-option .chip { margin-left: 0.3rem; vertical-align: 1px; }
+.source-yours { margin-top: var(--sp-2); font-size: var(--fs-sm); font-style: italic; color: var(--ink-2); }
 .icon-tile {
   display: grid;
   place-items: center;
