@@ -7,7 +7,9 @@
   <div class="wrap app-header-inner">
     {{ brand('/app') }}
     <span class="demo-pill">{{ t('header.demo') }}</span>
-    {% block header_extra %}{% endblock %}
+    <span class="demo-date {{ 'is-shifted' if clock_offset }}" title="{{ t('header.demo_date') }}">
+      {{ icon('clock', 13) }} {{ today|fmt_date('d MMM y') }}{% if clock_offset %} <span>· {{ t('header.shifted', n=clock_offset) }}</span>{% endif %}
+    </span>
     <div class="spacer"></div>
     {% if user %}
     <form method="post" action="/app/switch-user" class="view-as">
@@ -23,6 +25,12 @@
       </select>
     </form>
     {% endif %}
+    {% if user %}
+    <a class="header-icon" href="/app/outbox" title="{{ t('outbox.title') }}" aria-label="{{ t('outbox.title') }}{% if outbox_unread %} ({{ outbox_unread }}){% endif %}" data-tour-step="9" data-tour-text="{{ t('tour.header.outbox') }}">
+      {{ icon('mail', 19) }}
+      {% if outbox_unread %}<span class="badge">{{ outbox_unread }}</span>{% endif %}
+    </a>
+    {% endif %}
     {% include "components/lang_switch.html" %}
     {% if user %}
     <div class="menu" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
@@ -37,7 +45,12 @@
           <small>{{ user.email }}</small>
         </div>
         <div class="menu-sep"></div>
-        {% block user_menu_items %}{% endblock %}
+        <form method="post" action="/app/demo/advance">
+          <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+          <button type="submit" class="menu-item">{{ icon('fast-forward', 16) }} {{ t('demo.advance') }}</button>
+        </form>
+        <a class="menu-item" href="/app/outbox">{{ icon('send', 16) }} {{ t('outbox.title') }}</a>
+        <div class="menu-sep"></div>
         <form method="post" action="/app/reset" data-reset-demo><button type="submit" class="menu-item">{{ icon('refresh', 16) }} {{ t('header.reset') }}</button></form>
         <form method="post" action="/app/logout"><button type="submit" class="menu-item">{{ icon('logout', 16) }} {{ t('header.logout') }}</button></form>
       </div>

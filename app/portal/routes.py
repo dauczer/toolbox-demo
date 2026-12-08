@@ -5,11 +5,11 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from app import config
-from app.core import auth, permissions
+from app.core import auth, clock, outbox, permissions
 from app.core.store import store
 from app.i18n import t
-from app.templating import flash, render, toast
-from app.tools.registry import ACTIVE_TOOLS, get_tool
+from app.templating import flash, mark_outbox_seen, outbox_seen_id, render, render_email, toast
+from app.tools.registry import ACTIVE_TOOLS, get_tool, run_daily_jobs
 
 router = APIRouter()
 
@@ -70,6 +70,56 @@ def reset_demo(request: Request, _=Depends(auth.require_user)):
     store.reset()
     flash(request, "demo.reset_done")
     return RedirectResponse("/app", status_code=303)
+
+
+# --- horloge de démo ---------------------------------------------------------
+
+ADVANCE_DAYS = 30
+
+
+def _demo_next(next_url: str) -> str:
+    """Retour après une action de démo : seulement vers une page de l'application."""
+    if next_url.startswith("//") or not next_url.startswith(("/app", "/p/")):
+        return "/app"
+    return next_url
+
+
+@router.post("/demo/advance")
+def advance_clock(request: Request, next: str = Form("/app")):
+    """« Avancer de 30 jours » : fait passer le temps et joue les tâches quotidiennes (relances…)."""
+    done = run_daily_jobs(store, clock.advance(ADVANCE_DAYS))
+    sent = sum(1 for item in done if item.get("audience") == "third_party")
+    if sent:
+        flash(request, "demo.advanced", days=ADVANCE_DAYS, n=sent)
+    else:
+        flash(request, "demo.advanced_none", days=ADVANCE_DAYS)
+    return RedirectResponse(_demo_next(next), status_code=303)
+
+
+# --- boîte d'envoi simulée ---------------------------------------------------
+
+@router.get("/outbox")
+def outbox_page(request: Request, email: int | None = None, _=Depends(auth.require_user)):
+    emails = outbox.emails(store)
+    selected = outbox.get(store, email) if email else (emails[0] if emails else None)
+    response = render(
+        request,
+        "portal/outbox.html",
+        emails=emails,
+        selected=selected,
+        selected_html=render_email(selected) if selected else None,
+        unread_from=outbox_seen_id(request),
+    )
+    mark_outbox_seen(request)
+    return response
+
+
+@router.get("/outbox/{email_id}")
+def outbox_email(request: Request, email_id: int, _=Depends(auth.require_user)):
+    email = outbox.get(store, email_id)
+    if email is None:
+        raise HTTPException(status_code=404)
+    return render(request, "portal/_email.html", selected=email, selected_html=render_email(email))
 
 
 # --- portail -----------------------------------------------------------------

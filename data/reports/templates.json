@@ -1,33 +1,41 @@
-[
-  {
-    "id": "monthly_activity",
-    "icon": "bar-chart",
-    "name": {
-      "fr": "Rapport d'activité mensuel",
-      "en": "Monthly activity report"
-    },
-    "description": {
-      "fr": "Chiffre d'affaires, chantiers en cours et heures travaillées d'une agence, mois par mois.",
-      "en": "Revenue, active sites and hours worked for a branch, month by month."
-    },
-    "params": [
-      "agency",
-      "month"
-    ]
+{
+  "identity": {
+    "logo_text": "Acme Bâtiment",
+    "logo": null,
+    "color": "#c2410c",
+    "heading_font": "grotesk"
   },
-  {
-    "id": "employment_certificate",
-    "icon": "award",
-    "name": {
-      "fr": "Attestation employeur",
-      "en": "Employment certificate"
+  "templates": [
+    {
+      "id": "monthly_activity",
+      "icon": "bar-chart",
+      "name": {
+        "fr": "Rapport d'activité mensuel",
+        "en": "Monthly activity report"
+      },
+      "description": {
+        "fr": "Chiffre d'affaires, chantiers en cours et heures travaillées d'une agence, mois par mois.",
+        "en": "Revenue, active sites and hours worked for a branch, month by month."
+      },
+      "params": [
+        "agency",
+        "month"
+      ]
     },
-    "description": {
-      "fr": "Document d'une page attestant qu'une personne fait partie des effectifs.",
-      "en": "One-page document certifying that a person is employed by the company."
-    },
-    "params": [
-      "employee"
-    ]
-  }
-]
+    {
+      "id": "employment_certificate",
+      "icon": "award",
+      "name": {
+        "fr": "Attestation employeur",
+        "en": "Employment certificate"
+      },
+      "description": {
+        "fr": "Document d'une page attestant qu'une personne fait partie des effectifs.",
+        "en": "One-page document certifying that a person is employed by the company."
+      },
+      "params": [
+        "employee"
+      ]
+    }
+  ]
+}

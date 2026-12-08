@@ -1,0 +1,29 @@
+{# Enveloppe des e-mails : tableaux et styles en ligne, comme un vrai e-mail HTML. Aux couleurs de l'entreprise. #}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ed;padding:28px 12px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#1f1d1a;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e6e1d9;">
+        <tr>
+          <td style="background:{{ identity.color }};padding:18px 28px;">
+            {% if identity.logo %}
+            <img src="{{ identity.logo }}" alt="{{ identity.logo_text }}" style="max-height:34px;max-width:180px;display:block;background:#fff;border-radius:6px;padding:4px 8px;">
+            {% else %}
+            <span style="color:#ffffff;font-size:18px;font-weight:700;letter-spacing:-0.3px;">{{ identity.logo_text }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 28px 8px;font-size:15px;line-height:1.6;">
+            {% block content %}{% endblock %}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:18px 28px 24px;font-size:12px;line-height:1.5;color:#8a8278;">
+            {% block footer %}{{ t('email.footer', company=identity.logo_text) }}{% endblock %}
+          </td>
+        </tr>
+      </table>
+      <p style="margin:14px 0 0;font-size:11px;color:#a39b90;">{{ t('email.powered_by', product=config.PRODUCT_NAME) }}</p>
+    </td>
+  </tr>
+</table>

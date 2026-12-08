@@ -1,6 +1,5 @@
 """Environnement Jinja partagé (écrans + gabarits PDF) et helper de rendu."""
 import json
-from datetime import date
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
@@ -8,6 +7,7 @@ from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader
 from markupsafe import Markup
 
 from app import config, i18n
+from app.core import clock, outbox
 from app.core.auth import current_user
 from app.core.datasources import SOURCE_SCREENS
 from app.core.permissions import user_accesses
@@ -97,6 +97,18 @@ ICONS = {
 }
 
 
+# Type d'e-mail de la boîte d'envoi → icône
+EMAIL_ICONS = {
+    "invitation": "send",
+    "reminder": "bell",
+    "expiry": "hourglass",
+    "alert": "alert",
+    "rejection": "x-circle",
+    "manual": "repeat",
+    "info": "mail",
+}
+
+
 def icon(name: str, size: int = 18) -> Markup:
     return Markup(
         f'<svg class="icon" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
@@ -135,7 +147,7 @@ env = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
-env.globals.update(t=i18n.t, config=config, icon=icon, source_screens=SOURCE_SCREENS)
+env.globals.update(t=i18n.t, config=config, icon=icon, source_screens=SOURCE_SCREENS, email_icons=EMAIL_ICONS)
 env.filters.update(
     loc=i18n.localized, fmt_date=i18n.fmt_date, fmt_number=i18n.fmt_number, fmt_money=i18n.fmt_money,
     hue=hue, initials=initials,
@@ -160,11 +172,34 @@ def render(request: Request, name: str, status_code: int = 200, headers: dict | 
         "active_tools": ACTIVE_TOOLS,
         "soon_tools": SOON_TOOLS,
         "demo_accounts": store.demo_accounts(),
-        "today": date.today(),
+        "today": clock.today(),
+        "identity": store.identity,
+        "clock_offset": store.clock_offset,
+        "outbox_unread": outbox.unread_count(store, outbox_seen_id(request)) if user else 0,
         "flash": _pop_flash(request),
         **context,
     }
     return templates.TemplateResponse(request, name, context, status_code=status_code, headers=headers)
+
+
+def outbox_seen_id(request: Request) -> int:
+    """Dernier e-mail vu dans la boîte d'envoi (par session, remis à zéro au reset de la démo)."""
+    seen = request.session.get("outbox_seen") if "session" in request.scope else None
+    if not seen or seen[0] != store.generation:
+        return store.outbox_baseline
+    return seen[1]
+
+
+def mark_outbox_seen(request: Request) -> None:
+    request.session["outbox_seen"] = [store.generation, store.outbox_seq]
+
+
+def render_email(email: dict) -> Markup:
+    """HTML d'un e-mail de la boîte d'envoi, rendu dans la langue courante."""
+    html = env.get_template(email["template"]).render(
+        lang=i18n.get_lang(), identity=store.identity, email=email, **email["context"]
+    )
+    return Markup(html)
 
 
 def flash(request: Request, key: str, **params) -> None:

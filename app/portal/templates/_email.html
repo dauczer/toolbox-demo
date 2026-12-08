@@ -1,0 +1,15 @@
+{# Aperçu d'un e-mail de la boîte d'envoi. #}
+<article class="email-view fade-in">
+  <header class="email-head">
+    <div class="email-head-top">
+      <span class="email-kind kind-{{ selected.kind }}">{{ icon(email_icons[selected.kind], 14) }} {{ t('outbox.kind.' ~ selected.kind) }}</span>
+      <span class="muted small">{{ selected.sent_on|fmt_date('long') }}</span>
+    </div>
+    <h2>{{ t(selected.subject, **selected.subject_params) }}</h2>
+    <dl class="email-meta">
+      <dt>{{ t('outbox.from') }}</dt><dd>{{ identity.logo_text }} &lt;{{ config.SENDER_EMAIL }}&gt;</dd>
+      <dt>{{ t('outbox.to') }}</dt><dd>{% for r in selected.to %}{{ r.name }} &lt;{{ r.email }}&gt;{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    </dl>
+  </header>
+  <div class="email-body">{{ selected_html }}</div>
+</article>

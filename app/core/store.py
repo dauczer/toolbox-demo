@@ -3,6 +3,7 @@ import copy
 from datetime import date
 
 from app import config
+from app.core.clock import base_today
 from app.core.datasources import DataSource, JsonSource
 
 
@@ -14,17 +15,26 @@ def shift_month(day: date, months: int) -> date:
 class Store:
     def __init__(self, source: DataSource):
         self.source = source
+        self.generation = 0
         self.reset()
 
     def load(self, name: str):
         return copy.deepcopy(self.source.load(name))
 
     def reset(self, today: date | None = None) -> None:
-        today = today or date.today()
+        """Repart des fichiers de data/ : horloge à zéro, boîte d'envoi vide, réglages d'origine."""
+        today = today or base_today()
+        self.generation += 1
+        self.clock_offset = 0
+        self.outbox: list[dict] = []
+        self.outbox_seq = 0
+
         self.users: list[dict] = self.load("users")
         self.groups: list[dict] = self.load("groups")
         self.assignments: list[dict] = self.load("assignments")
-        self.report_templates: list[dict] = self.load("reports/templates")
+        reports = self.load("reports/templates")
+        self.identity: dict = reports["identity"]
+        self.report_templates: list[dict] = reports["templates"]
 
         # Dates relatives → dates réelles, pour que la démo ait toujours l'air vivante.
         this_month = today.replace(day=1)
@@ -33,6 +43,8 @@ class Store:
         self.activity: list[dict] = [
             {**row, "month": shift_month(this_month, -row["months_ago"])} for row in activity["rows"]
         ]
+        # Point de départ du compteur « non lus » de la boîte d'envoi (les e-mails du jeu de démo sont lus).
+        self.outbox_baseline = self.outbox_seq
 
     # --- petits accès ---
     def user(self, user_id: str | None) -> dict | None:

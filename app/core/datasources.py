@@ -6,18 +6,18 @@ décrits dans les popups « Source des données » via SOURCE_SCREENS.
 """
 import json
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class DataSource(Protocol):
-    def load(self, name: str) -> list[dict]: ...
+    def load(self, name: str) -> Any: ...
 
 
 class JsonSource:
     def __init__(self, root: Path):
         self.root = root
 
-    def load(self, name: str) -> list[dict]:
+    def load(self, name: str) -> Any:
         return json.loads((self.root / f"{name}.json").read_text(encoding="utf-8"))
 
 
