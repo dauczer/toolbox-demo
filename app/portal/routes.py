@@ -8,7 +8,7 @@ from app import config
 from app.core import auth, permissions
 from app.core.store import store
 from app.i18n import t
-from app.templating import render, toast
+from app.templating import flash, render, toast
 from app.tools.registry import ACTIVE_TOOLS, get_tool
 
 router = APIRouter()
@@ -68,7 +68,7 @@ def _safe_next(next_url: str, user: dict) -> str:
 @router.post("/reset")
 def reset_demo(request: Request, _=Depends(auth.require_user)):
     store.reset()
-    request.session["flash"] = "demo.reset_done"
+    flash(request, "demo.reset_done")
     return RedirectResponse("/app", status_code=303)
 
 

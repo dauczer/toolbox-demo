@@ -2,10 +2,9 @@
 {% block page_title %}{{ t('error.' ~ code ~ '.title') }}{% endblock %}
 {% block content %}
 <section class="empty-state error-page">
-  <span class="empty-icon">{{ icon('lock' if code == 403 else 'search', 26) }}</span>
   <p class="error-code">{{ code }}</p>
   <h1>{{ t('error.' ~ code ~ '.title') }}</h1>
   <p>{{ t('error.' ~ code ~ '.text') }}</p>
-  <a href="{{ '/app' if user else '/' }}" role="button" class="outline">{{ icon('arrow-left', 16) }} {{ t('error.back') }}</a>
+  <a href="{{ '/app' if user else '/' }}" class="btn btn-lg">{{ icon('arrow-left', 16) }} {{ t('error.back') }}</a>
 </section>
 {% endblock %}

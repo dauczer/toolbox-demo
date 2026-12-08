@@ -5,15 +5,16 @@
 <a class="back-link" href="/app">{{ icon('arrow-left', 14) }} {{ t('common.back_to_portal') }}</a>
 <div class="page-head">
   <div>
+    <span class="page-icon" style="--tile-h: 266">{{ icon('file-text', 24) }}</span>
     <h1>{{ t('tools.reports.name') }}</h1>
-    <p class="muted">{{ t('reports.subtitle') }}</p>
+    <p>{{ t('reports.subtitle') }}</p>
   </div>
-  {{ source_badge('reports') }}
+  <div class="page-head-actions">{{ source_badge('reports') }}</div>
 </div>
 
-<div class="tiles tiles-wide">
+<div class="tiles">
   {% for template in report_templates %}
-  <a class="tile" href="/app/reports/{{ template.id }}" style="--i: {{ loop.index0 }}">
+  <a class="tile tile-reports" href="/app/reports/{{ template.id }}" style="--i: {{ loop.index0 }}">
     <span class="tile-icon">{{ icon(template.icon, 22) }}</span>
     <span class="tile-body">
       <strong>{{ template.name|loc }}</strong>
@@ -21,7 +22,7 @@
     </span>
     <span class="tile-foot">
       <span class="chip">PDF</span>
-      <span class="tile-arrow">{{ t('reports.open') }} {{ icon('arrow-right', 16) }}</span>
+      <span class="tile-arrow">{{ icon('arrow-right', 16) }}</span>
     </span>
   </a>
   {% endfor %}

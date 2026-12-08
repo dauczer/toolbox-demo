@@ -1,0 +1,28 @@
+{# État vide illustré (SVG inline simple). art : inbox | doc | check #}
+{% macro empty_state(title, text="", art="inbox") %}
+<div class="empty-state">
+  <svg class="empty-art" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+    <ellipse cx="80" cy="98" rx="58" ry="7" fill="var(--surface-3)"/>
+    {% if art == 'check' %}
+    <circle cx="80" cy="52" r="36" fill="var(--ok-soft)"/>
+    <circle cx="80" cy="52" r="24" fill="var(--surface)" stroke="var(--ok-line)" stroke-width="2"/>
+    <path d="M69 52.5l7.5 7.5L92 44" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40" style="animation: draw .7s .2s var(--ease-out) forwards"/>
+    {% elif art == 'doc' %}
+    <rect x="52" y="14" width="56" height="74" rx="7" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+    <rect x="62" y="28" width="26" height="5" rx="2.5" fill="var(--brand-line)"/>
+    <rect x="62" y="40" width="36" height="4" rx="2" fill="var(--surface-3)"/>
+    <rect x="62" y="50" width="30" height="4" rx="2" fill="var(--surface-3)"/>
+    <rect x="62" y="60" width="34" height="4" rx="2" fill="var(--surface-3)"/>
+    <circle cx="106" cy="78" r="13" fill="var(--brand)"/>
+    <path d="M106 72v12M100 78h12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    {% else %}
+    <path d="M38 58l14-30h56l14 30v26a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2"/>
+    <path d="M38 58h26l5 9h22l5-9h26" stroke="var(--line-strong)" stroke-width="2" fill="var(--surface-2)"/>
+    <rect x="66" y="22" width="28" height="22" rx="4" fill="var(--brand-soft)" stroke="var(--brand-line)" stroke-width="2" style="animation: float 3s ease-in-out infinite"/>
+    {% endif %}
+  </svg>
+  <h3>{{ title }}</h3>
+  {% if text %}<p>{{ text }}</p>{% endif %}
+  {% if caller is defined %}{{ caller() }}{% endif %}
+</div>
+{% endmacro %}

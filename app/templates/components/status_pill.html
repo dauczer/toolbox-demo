@@ -1,0 +1,4 @@
+{# Pastille de statut. tone : ok | warn | danger | info (ou un statut métier : green, orange, red, pending…). #}
+{% macro status_pill(tone, label, size="") %}
+<span class="pill pill-{{ tone }} {{ 'pill-lg' if size == 'lg' }}">{{ label }}</span>
+{% endmacro %}

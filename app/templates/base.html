@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="{{ lang }}" data-theme="light">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}{{ config.PRODUCT_NAME }}{% endblock %}</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2346608f'/%3E%3Cpath d='M9 10h14M16 10v13' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/vendor/pico.min.css">
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236a5cf0'/%3E%3Cstop offset='1' stop-color='%233b2bb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cg fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 11V9.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V11'/%3E%3Crect x='7' y='11' width='18' height='13' rx='3'/%3E%3Cpath d='M7 17h18'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="/static/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/motion.css">
+  {% block styles %}<link rel="stylesheet" href="/static/css/app.css">{% endblock %}
   {% block head %}{% endblock %}
   <script src="/static/vendor/htmx.min.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+  <script src="/static/js/reveal.js" defer></script>
+  {% block scripts %}{% endblock %}
   <script src="/static/vendor/alpine.min.js" defer></script>
 </head>
-<body class="{% block body_class %}{% endblock %}" x-data="toaster" @toast.window="add($event.detail.value)"
-      {% if flash %}data-flash="{{ t(flash) }}"{% endif %}>
+<body class="{% block body_class %}{% endblock %}" x-data="toaster" @toast.window="add($event.detail.value ?? $event.detail)"
+      {% if flash %}data-flash="{{ flash }}"{% endif %}>
   {% block body %}{% endblock %}
 
   <div class="toasts" aria-live="polite">
     <template x-for="toast in toasts" :key="toast.id">
       <div class="toast" x-show="toast.visible" x-transition:enter="toast-enter" x-transition:enter-start="toast-from"
            x-transition:leave="toast-leave" x-transition:leave-end="toast-from">
-        <span class="toast-icon">{{ icon('check', 14) }}</span>
+        <span class="toast-icon">{{ icon('check', 13) }}</span>
         <span x-text="toast.message"></span>
       </div>
     </template>

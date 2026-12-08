@@ -1,17 +1,19 @@
 {% extends "base.html" %}
+{% from "components/brand.html" import brand %}
 {% block title %}{% block page_title %}{% endblock %} · {{ config.PRODUCT_NAME }}{% endblock %}
 {% block body_class %}app{% endblock %}
 {% block body %}
 <header class="app-header">
   <div class="wrap app-header-inner">
-    <a class="brand" href="/app"><span class="brand-mark">T</span><span class="brand-name">{{ config.PRODUCT_NAME }}</span></a>
+    {{ brand('/app') }}
     <span class="demo-pill">{{ t('header.demo') }}</span>
+    {% block header_extra %}{% endblock %}
     <div class="spacer"></div>
     {% if user %}
     <form method="post" action="/app/switch-user" class="view-as">
-      <label for="view-as">{{ icon('eye', 16) }} <span>{{ t('header.view_as') }}</span></label>
+      <label for="view-as">{{ icon('eye', 15) }} <span>{{ t('header.view_as') }}</span></label>
       <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
-      <select id="view-as" name="user_id" onchange="this.form.submit()">
+      <select id="view-as" name="user_id" onchange="this.form.submit()" aria-label="{{ t('header.view_as') }}">
         {% for account in demo_accounts %}
         <option value="{{ account.id }}" {% if account.id == user.id %}selected{% endif %}>{{ account.first_name }} {{ account.last_name }} · {{ t('demo.profile.' ~ account.id) }}</option>
         {% endfor %}
@@ -23,25 +25,27 @@
     {% endif %}
     {% include "components/lang_switch.html" %}
     {% if user %}
-    <div class="user-menu" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-      <button type="button" class="user-menu-toggle" @click="open = !open" :aria-expanded="open">
-        <span class="avatar">{{ user.first_name[0] }}{{ user.last_name[0] }}</span>
+    <div class="menu" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+      <button type="button" class="user-menu-toggle" @click="open = !open" :aria-expanded="open" aria-haspopup="true">
+        <span class="avatar avatar-sm" style="--av-h: {{ user.id|hue }}">{{ user|initials }}</span>
         <span class="user-name">{{ user.first_name }}</span>
         {{ icon('chevron-down', 14) }}
       </button>
-      <div class="user-menu-panel" x-show="open" x-cloak x-transition.origin.top.right.duration.150ms>
-        <div class="user-menu-id">
+      <div class="menu-panel" x-show="open" x-cloak x-transition.origin.top.right.duration.150ms>
+        <div class="menu-head">
           <strong>{{ user.first_name }} {{ user.last_name }}</strong>
           <small>{{ user.email }}</small>
         </div>
-        <form method="post" action="/app/reset"><button type="submit">{{ icon('refresh', 16) }} {{ t('header.reset') }}</button></form>
-        <form method="post" action="/app/logout"><button type="submit">{{ icon('logout', 16) }} {{ t('header.logout') }}</button></form>
+        <div class="menu-sep"></div>
+        {% block user_menu_items %}{% endblock %}
+        <form method="post" action="/app/reset" data-reset-demo><button type="submit" class="menu-item">{{ icon('refresh', 16) }} {{ t('header.reset') }}</button></form>
+        <form method="post" action="/app/logout"><button type="submit" class="menu-item">{{ icon('logout', 16) }} {{ t('header.logout') }}</button></form>
       </div>
     </div>
     {% endif %}
   </div>
 </header>
-<main class="wrap app-main">
+<main class="wrap app-main" id="main">
   {% block content %}{% endblock %}
 </main>
 {% endblock %}

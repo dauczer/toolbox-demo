@@ -1,8 +1,8 @@
-<div class="preview-bar fade-in">
-  <span class="muted">{{ icon('eye', 16) }} {{ t('reports.preview') }}</span>
-  <a role="button" href="/app/reports/{{ template.id }}/pdf?{{ query }}" download>{{ icon('download', 16) }} {{ t('reports.download') }}</a>
+<div class="preview-bar">
+  <span class="muted small row-tight">{{ icon('eye', 15) }} {{ t('reports.preview') }}</span>
+  <a class="btn btn-primary" href="/app/reports/{{ template.id }}/pdf?{{ query }}" download>{{ icon('download', 16) }} {{ t('reports.download') }}</a>
 </div>
-<div class="paper fade-in">
+<div class="paper preview-paper">
   <div class="doc">
     {% include body_template %}
     {% include "reports/documents/_footer.html" %}

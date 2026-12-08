@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% from "components/brand.html" import brand %}
 {% block title %}{{ config.PRODUCT_NAME }} — {{ t('landing.hero.title') }}{% endblock %}
 {% block body_class %}landing{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/landing.css">{% endblock %}
 {# Contenu provisoire : un fichier par section dans sections/, facile à réécrire. #}
 {% block body %}
 <header class="landing-nav">
   <div class="wrap landing-nav-inner">
-    <a class="brand" href="/"><span class="brand-mark">T</span>{{ config.PRODUCT_NAME }}</a>
+    {{ brand('/') }}
     <nav class="landing-links">
       <a href="#how">{{ t('landing.nav.how') }}</a>
       <a href="#tools">{{ t('landing.nav.tools') }}</a>
@@ -13,7 +15,7 @@
     </nav>
     <div class="spacer"></div>
     {% include "components/lang_switch.html" %}
-    <a role="button" class="btn-sm" href="/app/login">{{ t('landing.cta') }}</a>
+    <a class="btn btn-primary btn-sm" href="/app/login">{{ t('landing.cta') }}</a>
   </div>
 </header>
 <main>

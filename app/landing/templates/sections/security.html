@@ -5,7 +5,7 @@
         <p class="kicker">{{ t('landing.security.kicker') }}</p>
         <h2>{{ t('landing.security.title') }}</h2>
         <p>{{ t('landing.security.lead', product=config.PRODUCT_NAME) }}</p>
-        <a role="button" class="contrast" href="/app/login">{{ t('landing.cta') }} {{ icon('arrow-right', 16) }}</a>
+        <a class="btn btn-dark" href="/app/login">{{ t('landing.cta') }} {{ icon('arrow-right', 16) }}</a>
       </div>
       <ul class="security-list">
         {% for key, icon_name in (('hosted', 'server'), ('vpn', 'shield'), ('data', 'lock'), ('groups', 'users')) %}
