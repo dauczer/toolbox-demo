@@ -21,9 +21,9 @@ class Tool:
 
 TOOLS: tuple[Tool, ...] = (
     Tool("reports", icon="file-text", roles=("viewer", "editor")),
-    Tool("rooms", icon="calendar", roles=("user", "manager")),
+    Tool("deadlines", icon="clock", active=False),
+    Tool("excel_merge", icon="table", active=False),
     Tool("directory", icon="users", active=False),
-    Tool("leave", icon="sun", active=False),
 )
 
 ACTIVE_TOOLS = tuple(tool for tool in TOOLS if tool.active)

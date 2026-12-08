@@ -11,7 +11,7 @@
 </div>
 
 <div class="certificate-sign">
-  <p>{{ t('doc.certificate.done', date=generated_at|fmt_date('long')) }}</p>
+  <p>{{ t('doc.certificate.done', city=config.COMPANY_CITY, date=generated_at|fmt_date('long')) }}</p>
   {% if signatory %}
   <p class="signature">{{ signatory.first_name }} {{ signatory.last_name }}</p>
   <p class="signatory"><strong>{{ signatory.first_name }} {{ signatory.last_name }}</strong><br>{{ signatory.job_title|loc }}</p>

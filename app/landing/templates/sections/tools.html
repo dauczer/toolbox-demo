@@ -6,7 +6,7 @@
       <p>{{ t('landing.tools.lead') }}</p>
     </div>
     <div class="cards cards-2">
-      {% for key, icon_name, soon in (('reports', 'file-text', false), ('rooms', 'calendar', false), ('directory', 'users', true), ('leave', 'sun', true)) %}
+      {% for key, icon_name, soon in (('reports', 'file-text', false), ('deadlines', 'clock', true), ('excel_merge', 'table', true), ('directory', 'users', true)) %}
       <article class="card card-tool {{ 'card-soon' if soon }} reveal" style="--i: {{ loop.index0 }}">
         <span class="card-icon">{{ icon(icon_name, 22) }}</span>
         <div>

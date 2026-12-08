@@ -7,11 +7,11 @@
       "en": "Monthly activity report"
     },
     "description": {
-      "fr": "Chiffre d'affaires, commandes et panier moyen d'un site, mois par mois.",
-      "en": "Revenue, orders and average basket for a site, month by month."
+      "fr": "Chiffre d'affaires, chantiers en cours et heures travaillées d'une agence, mois par mois.",
+      "en": "Revenue, active sites and hours worked for a branch, month by month."
     },
     "params": [
-      "site",
+      "agency",
       "month"
     ]
   },

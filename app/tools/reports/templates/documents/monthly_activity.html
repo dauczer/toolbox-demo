@@ -2,7 +2,7 @@
 {% include "reports/documents/_header.html" %}
 
 <h1 class="doc-title">{{ t('doc.activity.title') }}</h1>
-<p class="doc-subtitle">{{ site.name|loc }} · {{ month|fmt_date('MMMM y')|capitalize }}</p>
+<p class="doc-subtitle">{{ agency.name|loc }} · {{ month|fmt_date('MMMM y')|capitalize }}</p>
 
 {% macro trend(value) %}
 {% if value is none %}<span class="trend">—</span>
@@ -17,14 +17,14 @@
       <div class="kpi-trend">{{ trend(evolution.revenue) }} {{ t('doc.activity.vs_previous') }}</div>
     </td>
     <td>
-      <div class="kpi-label">{{ t('doc.activity.orders') }}</div>
-      <div class="kpi-value">{{ current.orders|fmt_number }}</div>
-      <div class="kpi-trend">{{ trend(evolution.orders) }} {{ t('doc.activity.vs_previous') }}</div>
+      <div class="kpi-label">{{ t('doc.activity.active_sites') }}</div>
+      <div class="kpi-value">{{ current.active_sites }}</div>
+      <div class="kpi-trend">{{ trend(evolution.active_sites) }} {{ t('doc.activity.vs_previous') }}</div>
     </td>
     <td>
-      <div class="kpi-label">{{ t('doc.activity.basket') }}</div>
-      <div class="kpi-value">{{ current.basket|fmt_money(2) }}</div>
-      <div class="kpi-trend">{{ trend(evolution.basket) }} {{ t('doc.activity.vs_previous') }}</div>
+      <div class="kpi-label">{{ t('doc.activity.hours') }}</div>
+      <div class="kpi-value">{{ current.hours|fmt_number }}</div>
+      <div class="kpi-trend">{{ trend(evolution.hours) }} {{ t('doc.activity.vs_previous') }}</div>
     </td>
     <td>
       <div class="kpi-label">{{ t('doc.activity.headcount') }}</div>
@@ -55,8 +55,8 @@
     <tr>
       <th>{{ t('doc.activity.month') }}</th>
       <th class="num">{{ t('doc.activity.revenue') }}</th>
-      <th class="num">{{ t('doc.activity.orders') }}</th>
-      <th class="num">{{ t('doc.activity.basket') }}</th>
+      <th class="num">{{ t('doc.activity.active_sites') }}</th>
+      <th class="num">{{ t('doc.activity.hours') }}</th>
       <th class="num">{{ t('doc.activity.headcount') }}</th>
     </tr>
   </thead>
@@ -65,8 +65,8 @@
     <tr class="{{ 'selected' if row.selected }}">
       <td>{{ row.month|fmt_date('MMMM y')|capitalize }}</td>
       <td class="num">{{ row.revenue|fmt_money }}</td>
-      <td class="num">{{ row.orders|fmt_number }}</td>
-      <td class="num">{{ row.basket|fmt_money(2) }}</td>
+      <td class="num">{{ row.active_sites }}</td>
+      <td class="num">{{ row.hours|fmt_number }}</td>
       <td class="num">{{ row.headcount }}</td>
     </tr>
     {% endfor %}

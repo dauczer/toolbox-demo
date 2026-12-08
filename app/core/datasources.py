@@ -39,8 +39,4 @@ SOURCE_SCREENS: dict[str, list[dict]] = {
         {"id": "files", "icon": "folder"},
         {"id": "rest_api", "icon": "plug"},
     ],
-    "rooms": [
-        {"id": "calendar", "icon": "calendar"},
-        {"id": "internal_db", "icon": "database"},
-    ],
 }

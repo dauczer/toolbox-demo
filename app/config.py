@@ -7,7 +7,8 @@ APP_DIR = BASE_DIR / "app"
 DATA_DIR = BASE_DIR / "data"
 
 PRODUCT_NAME = "Toolbox"
-COMPANY_NAME = "Acme"
+COMPANY_NAME = "Acme Bâtiment"
+COMPANY_CITY = "Lyon"
 ALLOWED_DOMAIN = "acme.example"
 CONTACT_EMAIL = "contact@toolbox.example"
 

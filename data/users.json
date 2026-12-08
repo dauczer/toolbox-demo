@@ -5,12 +5,13 @@
     "first_name": "Claire",
     "last_name": "Martin",
     "job_title": {
-      "fr": "Directrice des systèmes d'information",
-      "en": "Chief Information Officer"
+      "fr": "Dirigeante",
+      "en": "Managing Director"
     },
-    "department": "it",
+    "department": "direction",
+    "agency": "lyon",
     "is_superadmin": true,
-    "hire_date": "2017-03-06"
+    "hire_date": "2009-04-01"
   },
   {
     "id": "karim.benali",
@@ -18,12 +19,13 @@
     "first_name": "Karim",
     "last_name": "Benali",
     "job_title": {
-      "fr": "Directeur commercial",
-      "en": "Sales Director"
+      "fr": "Conducteur de travaux",
+      "en": "Works Manager"
     },
-    "department": "sales",
+    "department": "works",
+    "agency": "lyon",
     "is_superadmin": false,
-    "hire_date": "2018-09-03"
+    "hire_date": "2016-09-05"
   },
   {
     "id": "julie.robert",
@@ -31,51 +33,13 @@
     "first_name": "Julie",
     "last_name": "Robert",
     "job_title": {
-      "fr": "Chargée de comptes",
-      "en": "Account Manager"
+      "fr": "Assistante administrative",
+      "en": "Administrative Assistant"
     },
-    "department": "sales",
+    "department": "admin",
+    "agency": "lyon",
     "is_superadmin": false,
     "hire_date": "2021-01-11"
-  },
-  {
-    "id": "helene.faure",
-    "email": "helene.faure@acme.example",
-    "first_name": "Hélène",
-    "last_name": "Faure",
-    "job_title": {
-      "fr": "Directrice des ressources humaines",
-      "en": "Head of Human Resources"
-    },
-    "department": "hr",
-    "is_superadmin": false,
-    "hire_date": "2015-06-01"
-  },
-  {
-    "id": "thomas.girard",
-    "email": "thomas.girard@acme.example",
-    "first_name": "Thomas",
-    "last_name": "Girard",
-    "job_title": {
-      "fr": "Responsable d'agence",
-      "en": "Branch Manager"
-    },
-    "department": "sales",
-    "is_superadmin": false,
-    "hire_date": "2019-04-15"
-  },
-  {
-    "id": "sofia.lopes",
-    "email": "sofia.lopes@acme.example",
-    "first_name": "Sofia",
-    "last_name": "Lopes",
-    "job_title": {
-      "fr": "Commerciale",
-      "en": "Sales Representative"
-    },
-    "department": "sales",
-    "is_superadmin": false,
-    "hire_date": "2022-10-03"
   },
   {
     "id": "antoine.mercier",
@@ -83,12 +47,13 @@
     "first_name": "Antoine",
     "last_name": "Mercier",
     "job_title": {
-      "fr": "Directeur administratif et financier",
-      "en": "Chief Financial Officer"
+      "fr": "Responsable administratif et financier",
+      "en": "Head of Finance and Administration"
     },
     "department": "finance",
+    "agency": "lyon",
     "is_superadmin": false,
-    "hire_date": "2016-02-01"
+    "hire_date": "2012-02-01"
   },
   {
     "id": "nadia.cherif",
@@ -100,21 +65,23 @@
       "en": "Accountant"
     },
     "department": "finance",
+    "agency": "lyon",
     "is_superadmin": false,
     "hire_date": "2020-05-18"
   },
   {
-    "id": "lucas.petit",
-    "email": "lucas.petit@acme.example",
-    "first_name": "Lucas",
-    "last_name": "Petit",
+    "id": "helene.faure",
+    "email": "helene.faure@acme.example",
+    "first_name": "Hélène",
+    "last_name": "Faure",
     "job_title": {
-      "fr": "Responsable logistique",
-      "en": "Logistics Manager"
+      "fr": "Responsable des ressources humaines",
+      "en": "HR Manager"
     },
-    "department": "operations",
+    "department": "hr",
+    "agency": "lyon",
     "is_superadmin": false,
-    "hire_date": "2018-11-12"
+    "hire_date": "2011-06-01"
   },
   {
     "id": "emma.dubois",
@@ -122,25 +89,13 @@
     "first_name": "Emma",
     "last_name": "Dubois",
     "job_title": {
-      "fr": "Chargée des ressources humaines",
-      "en": "HR Officer"
+      "fr": "Gestionnaire de paie",
+      "en": "Payroll Officer"
     },
     "department": "hr",
+    "agency": "lyon",
     "is_superadmin": false,
     "hire_date": "2023-02-06"
-  },
-  {
-    "id": "yanis.moreau",
-    "email": "yanis.moreau@acme.example",
-    "first_name": "Yanis",
-    "last_name": "Moreau",
-    "job_title": {
-      "fr": "Administrateur systèmes",
-      "en": "Systems Administrator"
-    },
-    "department": "it",
-    "is_superadmin": false,
-    "hire_date": "2021-09-01"
   },
   {
     "id": "camille.leroy",
@@ -148,12 +103,13 @@
     "first_name": "Camille",
     "last_name": "Leroy",
     "job_title": {
-      "fr": "Directrice générale",
-      "en": "Chief Executive Officer"
+      "fr": "Responsable qualité, sécurité, environnement",
+      "en": "Health, Safety and Environment Manager"
     },
-    "department": "management",
+    "department": "works",
+    "agency": "lyon",
     "is_superadmin": false,
-    "hire_date": "2014-01-06"
+    "hire_date": "2019-03-04"
   },
   {
     "id": "hugo.fontaine",
@@ -161,10 +117,95 @@
     "first_name": "Hugo",
     "last_name": "Fontaine",
     "job_title": {
-      "fr": "Préparateur de commandes",
-      "en": "Order Picker"
+      "fr": "Métreur",
+      "en": "Quantity Surveyor"
     },
-    "department": "operations",
+    "department": "works",
+    "agency": "lyon",
+    "is_superadmin": false,
+    "hire_date": "2022-09-12"
+  },
+  {
+    "id": "maxime.roux",
+    "email": "maxime.roux@acme.example",
+    "first_name": "Maxime",
+    "last_name": "Roux",
+    "job_title": {
+      "fr": "Chef de chantier",
+      "en": "Site Foreman"
+    },
+    "department": "works",
+    "agency": "lyon",
+    "is_superadmin": false,
+    "hire_date": "2015-04-20"
+  },
+  {
+    "id": "thomas.girard",
+    "email": "thomas.girard@acme.example",
+    "first_name": "Thomas",
+    "last_name": "Girard",
+    "job_title": {
+      "fr": "Chef d'agence",
+      "en": "Branch Manager"
+    },
+    "department": "works",
+    "agency": "grenoble",
+    "is_superadmin": false,
+    "hire_date": "2014-10-06"
+  },
+  {
+    "id": "lucas.petit",
+    "email": "lucas.petit@acme.example",
+    "first_name": "Lucas",
+    "last_name": "Petit",
+    "job_title": {
+      "fr": "Chef de chantier",
+      "en": "Site Foreman"
+    },
+    "department": "works",
+    "agency": "grenoble",
+    "is_superadmin": false,
+    "hire_date": "2018-11-12"
+  },
+  {
+    "id": "sofia.lopes",
+    "email": "sofia.lopes@acme.example",
+    "first_name": "Sofia",
+    "last_name": "Lopes",
+    "job_title": {
+      "fr": "Cheffe d'agence",
+      "en": "Branch Manager"
+    },
+    "department": "works",
+    "agency": "annecy",
+    "is_superadmin": false,
+    "hire_date": "2017-01-09"
+  },
+  {
+    "id": "yanis.moreau",
+    "email": "yanis.moreau@acme.example",
+    "first_name": "Yanis",
+    "last_name": "Moreau",
+    "job_title": {
+      "fr": "Conducteur de travaux",
+      "en": "Works Manager"
+    },
+    "department": "works",
+    "agency": "annecy",
+    "is_superadmin": false,
+    "hire_date": "2021-09-01"
+  },
+  {
+    "id": "ines.garnier",
+    "email": "ines.garnier@acme.example",
+    "first_name": "Inès",
+    "last_name": "Garnier",
+    "job_title": {
+      "fr": "Assistante d'agence",
+      "en": "Branch Assistant"
+    },
+    "department": "admin",
+    "agency": "annecy",
     "is_superadmin": false,
     "hire_date": "2024-03-18"
   }

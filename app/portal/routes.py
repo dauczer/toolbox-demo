@@ -62,8 +62,6 @@ def _safe_next(next_url: str, user: dict) -> str:
     for tool in ACTIVE_TOOLS:
         if path.startswith(tool.url) and not permissions.can(user, tool.id):
             return "/app"
-    if path.startswith("/app/rooms/manage") and not permissions.can(user, "rooms", "manager"):
-        return "/app/rooms"
     return next_url
 
 

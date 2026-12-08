@@ -39,7 +39,7 @@ def configure(request: Request, template_id: str, user: dict = Depends(require_t
         "reports/configure.html",
         template=template,
         is_editor=is_editor,
-        sites=service.allowed_sites(store, user, is_editor),
+        agencies=service.allowed_agencies(store, user, is_editor),
         months=service.available_months(store),
         employees=service.allowed_employees(store, user, is_editor),
     )

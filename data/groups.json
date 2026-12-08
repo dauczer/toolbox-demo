@@ -4,30 +4,35 @@
     "name": "Direction",
     "source": "google",
     "member_ids": [
+      "claire.martin",
+      "karim.benali",
+      "antoine.mercier"
+    ]
+  },
+  {
+    "id": "travaux",
+    "name": "Travaux",
+    "source": "google",
+    "member_ids": [
+      "karim.benali",
       "camille.leroy",
-      "karim.benali",
-      "antoine.mercier",
-      "helene.faure"
-    ]
-  },
-  {
-    "id": "commercial",
-    "name": "Commercial",
-    "source": "google",
-    "member_ids": [
-      "karim.benali",
-      "julie.robert",
+      "hugo.fontaine",
+      "maxime.roux",
       "thomas.girard",
-      "sofia.lopes"
+      "lucas.petit",
+      "sofia.lopes",
+      "yanis.moreau"
     ]
   },
   {
-    "id": "rh",
-    "name": "Ressources humaines",
+    "id": "administratif",
+    "name": "Administratif",
     "source": "google",
     "member_ids": [
+      "julie.robert",
       "helene.faure",
-      "emma.dubois"
+      "emma.dubois",
+      "ines.garnier"
     ]
   },
   {
@@ -40,21 +45,22 @@
     ]
   },
   {
-    "id": "logistique",
-    "name": "Logistique",
-    "source": "entra",
+    "id": "agence-grenoble",
+    "name": "Agence Grenoble",
+    "source": "google",
     "member_ids": [
-      "lucas.petit",
-      "hugo.fontaine"
+      "thomas.girard",
+      "lucas.petit"
     ]
   },
   {
-    "id": "referents-salles",
-    "name": "Référents salles",
-    "source": "local",
+    "id": "agence-annecy",
+    "name": "Agence Annecy",
+    "source": "entra",
     "member_ids": [
+      "sofia.lopes",
       "yanis.moreau",
-      "emma.dubois"
+      "ines.garnier"
     ]
   }
 ]

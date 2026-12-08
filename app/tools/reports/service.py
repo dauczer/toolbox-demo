@@ -26,9 +26,9 @@ def get_template(store: Store, template_id: str) -> dict:
     return template
 
 
-def allowed_sites(store: Store, user: dict, is_editor: bool) -> list[dict]:
-    """Un lecteur ne voit que les sites de son département ; un éditeur voit tout."""
-    return [s for s in store.sites if is_editor or s["department"] == user["department"]]
+def allowed_agencies(store: Store, user: dict, is_editor: bool) -> list[dict]:
+    """Un lecteur ne voit que son agence ; un éditeur voit toutes les agences."""
+    return [a for a in store.agencies if is_editor or a["id"] == user.get("agency")]
 
 
 def allowed_employees(store: Store, user: dict, is_editor: bool) -> list[dict]:
@@ -48,11 +48,10 @@ def _evolution(current: float, previous: float | None) -> float | None:
 
 
 def _monthly_activity(store: Store, params: dict, user: dict, is_editor: bool) -> dict:
-    sites = allowed_sites(store, user, is_editor)
-    site = next((s for s in store.sites if s["id"] == params.get("site")), None)
-    if site is None:
+    agency = next((a for a in store.agencies if a["id"] == params.get("agency")), None)
+    if agency is None:
         raise ReportError("invalid")
-    if site not in sites:
+    if agency not in allowed_agencies(store, user, is_editor):
         raise ReportError("forbidden")
     try:
         month = date.fromisoformat(f"{params.get('month')}-01")
@@ -61,11 +60,10 @@ def _monthly_activity(store: Store, params: dict, user: dict, is_editor: bool) -
     if month not in available_months(store):
         raise ReportError("invalid")
 
-    by_month = {row["month"]: row for row in store.activity if row["site_id"] == site["id"]}
+    by_month = {row["month"]: row for row in store.activity if row["agency_id"] == agency["id"]}
 
     def line(m: date) -> dict:
-        row = by_month[m]
-        return {**row, "basket": row["revenue"] / row["orders"], "selected": m == month}
+        return {**by_month[m], "selected": m == month}
 
     current, previous = line(month), by_month.get(shift_month(month, -1))
     history = [line(m) for i in range(HISTORY_MONTHS - 1, -1, -1) if (m := shift_month(month, -i)) in by_month]
@@ -73,16 +71,15 @@ def _monthly_activity(store: Store, params: dict, user: dict, is_editor: bool) -
     for row in history:
         row["bar"] = round(row["revenue"] / top * CHART_HEIGHT)
     return {
-        "site": site,
+        "agency": agency,
         "month": month,
         "current": current,
         "evolution": {
-            "revenue": _evolution(current["revenue"], previous and previous["revenue"]),
-            "orders": _evolution(current["orders"], previous and previous["orders"]),
-            "basket": _evolution(current["basket"], previous and previous["revenue"] / previous["orders"]),
+            key: _evolution(current[key], previous and previous[key])
+            for key in ("revenue", "active_sites", "hours")
         },
         "history": history,
-        "filename": f"activity-{site['id']}-{month:%Y-%m}.pdf",
+        "filename": f"activity-{agency['id']}-{month:%Y-%m}.pdf",
     }
 
 

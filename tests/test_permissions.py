@@ -35,7 +35,7 @@ def test_strongest_role_wins():
 
 
 def test_no_assignment_means_no_access():
-    assignments = [grant("group", "sales", "viewer"), grant("user", "julie", "editor", tool_id="rooms")]
+    assignments = [grant("group", "sales", "viewer"), grant("user", "julie", "editor", tool_id="collect")]
     assert access(NOBODY, assignments) is None
     assert has_role(None, ROLES) is False
 

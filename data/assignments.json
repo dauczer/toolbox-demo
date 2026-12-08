@@ -7,63 +7,33 @@
   },
   {
     "subject_type": "group",
-    "subject_id": "direction",
-    "tool_id": "rooms",
-    "role": "user"
-  },
-  {
-    "subject_type": "group",
-    "subject_id": "commercial",
+    "subject_id": "travaux",
     "tool_id": "reports",
     "role": "viewer"
   },
   {
     "subject_type": "group",
-    "subject_id": "commercial",
-    "tool_id": "rooms",
-    "role": "user"
-  },
-  {
-    "subject_type": "group",
-    "subject_id": "rh",
-    "tool_id": "reports",
-    "role": "viewer"
-  },
-  {
-    "subject_type": "group",
-    "subject_id": "rh",
-    "tool_id": "rooms",
-    "role": "user"
-  },
-  {
-    "subject_type": "group",
-    "subject_id": "finance",
+    "subject_id": "administratif",
     "tool_id": "reports",
     "role": "viewer"
   },
   {
     "subject_type": "group",
     "subject_id": "finance",
-    "tool_id": "rooms",
-    "role": "user"
+    "tool_id": "reports",
+    "role": "viewer"
   },
   {
     "subject_type": "group",
-    "subject_id": "logistique",
-    "tool_id": "rooms",
-    "role": "user"
+    "subject_id": "agence-grenoble",
+    "tool_id": "reports",
+    "role": "viewer"
   },
   {
     "subject_type": "group",
-    "subject_id": "referents-salles",
-    "tool_id": "rooms",
-    "role": "manager"
-  },
-  {
-    "subject_type": "user",
-    "subject_id": "karim.benali",
-    "tool_id": "rooms",
-    "role": "manager"
+    "subject_id": "agence-annecy",
+    "tool_id": "reports",
+    "role": "viewer"
   },
   {
     "subject_type": "user",
